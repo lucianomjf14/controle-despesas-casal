@@ -150,6 +150,62 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
 .btn-sm{padding:7px 12px;font-size:13px;}
 .btn-link{background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:0;}
 
+/* UPCOMING / CALENDAR */
+.upcoming-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:24px;}
+@media(min-width:760px){.upcoming-grid{grid-template-columns:300px 1fr;}}
+.upcoming-cal-card,.upcoming-list-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-title{font-size:14px;font-weight:700;text-transform:capitalize;}
+.cal-nav{background:#f1f5f9;border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;color:var(--text-2);line-height:1;}
+.cal-nav:hover{background:var(--accent);color:#fff;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-wd{text-align:center;font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;padding:2px 0;}
+.cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:8px;color:var(--text);}
+.cal-day.muted{color:var(--text-3);opacity:.45;}
+.cal-day.today{background:var(--accent);color:#fff;font-weight:700;}
+.cal-day.has-due{font-weight:700;cursor:pointer;background:#eef2ff;}
+.cal-day.today.has-due{background:var(--accent);}
+.cal-day .cal-marks{position:absolute;bottom:3px;left:0;right:0;display:flex;gap:2px;justify-content:center;}
+.cal-dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+.cal-dot.rec{background:var(--warning);}
+.cal-dot.one{background:var(--accent);}
+.cal-day.today .cal-dot{background:#fff;}
+.cal-legend{margin-top:10px;font-size:11px;color:var(--text-2);display:flex;align-items:center;gap:4px;}
+.up-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.up-row:last-child{border-bottom:none;}
+.up-date{flex-shrink:0;width:44px;text-align:center;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:4px 0;}
+.up-date .d{font-size:16px;font-weight:800;line-height:1;}
+.up-date .m{font-size:9px;font-weight:700;color:var(--text-2);text-transform:uppercase;}
+.up-info{flex:1;min-width:0;}
+.up-desc{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.up-meta{font-size:11px;color:var(--text-2);margin-top:2px;}
+.up-amount{font-weight:700;font-size:14px;white-space:nowrap;font-feature-settings:"tnum";}
+.up-badge{font-size:9px;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:999px;background:#fffbeb;color:#b45309;margin-left:6px;}
+
+/* RECORRENTES */
+.rec-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-sm);margin-bottom:16px;}
+.rec-intro-title{font-size:16px;font-weight:800;}
+.rec-intro-sub{font-size:12.5px;color:var(--text-2);max-width:520px;margin-top:4px;}
+.rec-card{display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm);margin-bottom:10px;}
+.rec-card.inactive{opacity:.6;}
+.rec-icon{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#eef2ff;color:var(--accent);}
+.rec-main{flex:1;min-width:0;}
+.rec-name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;}
+.rec-sub{font-size:12px;color:var(--text-2);margin-top:2px;}
+.rec-amount{font-weight:800;font-size:16px;white-space:nowrap;font-feature-settings:"tnum";}
+.rec-freq-badge{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:var(--text-2);}
+.rec-actions{display:flex;gap:6px;flex-shrink:0;}
+.rec-actions .action-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;}
+.rec-actions .action-btn:hover{background:#f8fafc;}
+.rec-actions .action-btn.delete:hover{background:#fef2f2;border-color:#fecaca;}
+@media(max-width:560px){.rec-card{flex-wrap:wrap;}.rec-actions{width:100%;}.rec-actions .action-btn{flex:1;}}
+
+/* ONBOARDING */
+.onb-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;}
+.onb-ic{width:34px;height:34px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;}
+.onb-step strong{font-size:14px;}
+.onb-d{font-size:12.5px;color:var(--text-2);margin-top:2px;line-height:1.45;}
+
 /* KPI */
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
 @media(min-width:640px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
@@ -275,7 +331,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
 /* BOTTOM NAV */
 .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav-h);background:white;border-top:1px solid var(--border);z-index:100;}
 @media(max-width:768px){.bottom-nav{display:flex;}}
-.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text-3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:6px 0;-webkit-tap-highlight-color:transparent;transition:color .15s;}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text-3);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;padding:6px 0;-webkit-tap-highlight-color:transparent;transition:color .15s;white-space:nowrap;}
 .bottom-nav-item.active{color:var(--accent);}
 
 /* FAB */
@@ -330,10 +386,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
       <!-- Form -->
       <form id="auth-form" class="auth-form">
         <div id="auth-message" class="auth-message"></div>
-        <div class="auth-field">
-          <input id="auth-couple-code" type="text" autocomplete="off" placeholder="Código do Casal (ex: casal2026)">
-          <span class="auth-field-hint">Obrigatório para convidados. O mesmo código conecta vocês dois.</span>
+        <div class="auth-field" style="display:none">
+          <input id="auth-couple-code" type="text" autocomplete="off">
         </div>
+        <div class="auth-field-hint" style="margin-bottom:2px">Entre com a conta Google que foi convidada. O acesso é liberado automaticamente.</div>
         <div class="auth-actions">
           <button id="auth-google-btn" type="submit" class="btn google-signin-btn">
             <span class="google-mark"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg></span>
@@ -378,6 +434,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
     <button class="sidebar-nav-item" data-view="relatorios" onclick="navigateTo('relatorios')">
       <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
       Relatórios
+    </button>
+    <button class="sidebar-nav-item" data-view="recorrentes" onclick="navigateTo('recorrentes')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg>
+      Recorrentes
     </button>
     <hr class="sidebar-sep">
     <div class="sidebar-section-label">Configurações</div>
@@ -447,6 +507,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
       <span class="section-title">Gastos por pessoa</span>
     </div>
     <div class="per-person-grid" id="per-person-list"></div>
+    <div class="upcoming-grid">
+      <div class="upcoming-cal-card">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeCalendarMonth(-1)" aria-label="Mês anterior">‹</button>
+          <span class="cal-title" id="cal-title">—</span>
+          <button class="cal-nav" onclick="changeCalendarMonth(1)" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend"><span class="cal-dot rec"></span> Recorrente <span class="cal-dot one" style="margin-left:10px"></span> Agendada</div>
+      </div>
+      <div class="upcoming-list-card">
+        <div class="section-header" style="margin:0 0 8px">
+          <span class="section-title">Próximas despesas</span>
+          <button class="btn-link" onclick="navigateTo('recorrentes')">Gerenciar →</button>
+        </div>
+        <div id="upcoming-list"></div>
+      </div>
+    </div>
     <div class="section-header">
       <span class="section-title">Últimas transações</span>
       <button class="btn-link" onclick="navigateTo('lancamentos')">Ver tudo →</button>
@@ -497,9 +575,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
     </div>
   </div>
 
+  <!-- VIEW: RECORRENTES -->
+  <div id="view-recorrentes" class="app-view">
+    <div class="rec-intro">
+      <div>
+        <div class="rec-intro-title">Despesas recorrentes</div>
+        <div class="rec-intro-sub">Cadastre contas fixas (aluguel, assinaturas, mensalidades). O app lança automaticamente a cada vencimento e mostra as próximas no painel.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openRecurringModal()">+ Nova recorrente</button>
+    </div>
+    <div id="recurring-list"></div>
+  </div>
+
   <!-- VIEW: USUÁRIOS -->
   <div id="view-usuarios" class="app-view">
     <div class="users-view-wrap">
+      <div class="section-card" id="guest-help-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin-bottom:2px">Como funciona</h3>
+            <div style="font-size:12.5px;color:var(--text-2)">Entenda em 30 segundos como usar o controle de despesas.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showOnboarding()">Ver tutorial</button>
+        </div>
+      </div>
       <div class="section-card">
         <h3>Perfil atual</h3>
         <div id="users-current-card"></div>
@@ -519,12 +618,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
         <p style="font-size:11px;color:var(--text-2);margin-top:8px">PIN usado apenas para trocar de perfil neste dispositivo.</p>
       </div>
       <div class="section-card" id="access-control-card" style="display:none">
-        <h3>🔐 Acesso ao app</h3>
-        <p style="font-size:12px;color:var(--text-2);margin-bottom:12px">Somente você (administrador) e os e-mails Google liberados abaixo conseguem entrar. Qualquer outra conta é recusada automaticamente.</p>
+        <h3>👥 Convidar pessoas</h3>
+        <p style="font-size:12px;color:var(--text-2);margin-bottom:12px">Adicione o <strong>e-mail Google</strong> de quem você quer convidar. Quando a pessoa entrar com essa conta, o convite é aceito automaticamente, a foto do perfil dela aparece e ela passa a ver as despesas compartilhadas. Qualquer conta fora desta lista é recusada.</p>
         <div id="allowed-emails-list"></div>
         <div class="user-form-grid" style="margin-top:12px">
           <div class="form-group"><label>E-mail Google da pessoa</label><input class="form-control" type="email" id="new-allowed-email" placeholder="pessoa@gmail.com" onkeydown="if(event.key==='Enter')addAllowedEmail()"></div>
-          <button class="btn btn-primary" onclick="addAllowedEmail()">Liberar acesso</button>
+          <button class="btn btn-primary" onclick="addAllowedEmail()">Convidar</button>
         </div>
       </div>
       <div class="section-card">
@@ -554,6 +653,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
   <button class="bottom-nav-item" data-view="relatorios" onclick="navigateTo('relatorios')">
     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
     <span>Relatórios</span>
+  </button>
+  <button class="bottom-nav-item" data-view="recorrentes" onclick="navigateTo('recorrentes')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg>
+    <span>Fixas</span>
   </button>
   <button class="bottom-nav-item" data-view="usuarios" onclick="navigateTo('usuarios')">
     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -628,6 +731,109 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica N
   </div>
 </div>
 
+<!-- Recurring Add/Edit Modal -->
+<div class="modal-backdrop" id="recurring-backdrop" onclick="if(event.target.id==='recurring-backdrop')closeRecurringModal()">
+  <div class="modal" onclick="event.stopImmediatePropagation()">
+    <div class="modal-header">
+      <h2 id="recurring-modal-title">Nova despesa recorrente</h2>
+      <button onclick="closeRecurringModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748b">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:span 2">
+          <label>Descrição *</label>
+          <input type="text" id="rec-descricao" placeholder="Ex: Aluguel, Netflix, Academia">
+        </div>
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="rec-valor" step="0.01" min="0.01" placeholder="0,00">
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="rec-categoria">
+            <option>Alimentação</option><option>Supermercado</option><option>Transporte</option>
+            <option>Uber / Táxi</option><option>Moradia</option><option>Contas</option>
+            <option>Lazer</option><option>Jantar fora</option><option>Viagem</option>
+            <option>Saúde</option><option>Compras</option><option>Presentes</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Frequência</label>
+          <select id="rec-frequencia" onchange="updateRecurringDayLabel()">
+            <option value="monthly">Mensal</option>
+            <option value="weekly">Semanal</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="rec-dia-label">Dia do mês (1–31)</label>
+          <input type="number" id="rec-dia" min="0" max="31" placeholder="Ex: 5">
+        </div>
+        <div class="form-group">
+          <label>Início *</label>
+          <input type="date" id="rec-inicio">
+        </div>
+        <div class="form-group">
+          <label>Fim (opcional)</label>
+          <input type="date" id="rec-fim">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Pago por</label>
+          <div class="segmented" id="rec-pago-segment">
+            <button type="button" data-value="eu" onclick="selectSegment(this,'rec-pago')">Você</button>
+            <button type="button" data-value="ele" onclick="selectSegment(this,'rec-pago')">Ele</button>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Divisão</label>
+          <div class="segmented" id="rec-divisao-segment">
+            <button type="button" data-value="50-50" onclick="selectSegment(this,'rec-divisao')" class="active">Dividir 50/50</button>
+            <button type="button" data-value="100-eu" onclick="selectSegment(this,'rec-divisao')">100% seu</button>
+            <button type="button" data-value="100-ele" onclick="selectSegment(this,'rec-divisao')">100% dele</button>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Visibilidade</label>
+          <div class="segmented" id="rec-visibility-segment">
+            <button type="button" data-value="shared" onclick="selectSegment(this,'rec-visibility')" class="active">Visível para ambos</button>
+            <button type="button" data-value="private" onclick="selectSegment(this,'rec-visibility')">Somente para mim</button>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="rec-ativo" checked style="width:auto"> Ativa (gera lançamentos automaticamente)
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeRecurringModal()">Cancelar</button>
+      <button class="btn btn-primary" id="recurring-save-btn" onclick="saveRecurring()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Onboarding modal (boas-vindas para convidados) -->
+<div class="modal-backdrop" id="onboarding-backdrop" onclick="if(event.target.id==='onboarding-backdrop')closeOnboarding()">
+  <div class="modal" onclick="event.stopImmediatePropagation()">
+    <div class="modal-header">
+      <h2 id="onboarding-title">Bem-vindo(a)! 👋</h2>
+      <button onclick="closeOnboarding()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748b">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-2);margin-bottom:16px" id="onboarding-sub">Veja como funciona o controle de despesas do casal:</p>
+      <div class="onb-step"><span class="onb-ic" style="background:#eef2ff;color:#6366f1">＋</span><div><strong>Adicione despesas</strong><div class="onb-d">Toque em "+ Novo" para registrar um gasto: valor, categoria, quem pagou e como dividir.</div></div></div>
+      <div class="onb-step"><span class="onb-ic" style="background:#ecfdf5;color:#10b981">÷</span><div><strong>Divisão justa</strong><div class="onb-d">50/50 entra no saldo do casal. 100% marca como gasto pessoal de uma pessoa só.</div></div></div>
+      <div class="onb-step"><span class="onb-ic" style="background:#fdf2f8;color:#ec4899">👁</span><div><strong>Compartilhado x privado</strong><div class="onb-d">Despesas compartilhadas aparecem para os dois. Privadas só você vê.</div></div></div>
+      <div class="onb-step"><span class="onb-ic" style="background:#fffbeb;color:#f59e0b">🔄</span><div><strong>Recorrentes</strong><div class="onb-d">Contas fixas (aluguel, assinaturas) são lançadas automaticamente todo mês.</div></div></div>
+      <div class="onb-step"><span class="onb-ic" style="background:#f0f9ff;color:#0ea5e9">⚖️</span><div><strong>Saldo automático</strong><div class="onb-d">O painel mostra quem deve para quem, sempre atualizado em tempo real.</div></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeOnboarding()" style="width:100%">Entendi, vamos começar!</button>
+    </div>
+  </div>
+</div>
+
 <!-- Login modal -->
 <div class="modal-backdrop" id="login-backdrop">
   <div class="modal" style="max-width:380px" onclick="event.stopImmediatePropagation()">
@@ -661,6 +867,12 @@ let users = [], currentUser = null;
 let currentCoupleId = null, currentFirebaseUser = null;
 let expensesUnsubscribe = null;
 let currentQuickPeriod = 'all';
+// Recorrentes e membros (sincronizados no Firestore)
+let recurring = [], editingRecurringId = null;
+let membersByEmail = {};
+let recurringUnsubscribe = null, membersUnsubscribe = null;
+let calendarRefDate = new Date();
+const CATEGORIAS_LIST = ['Alimentação','Supermercado','Transporte','Uber / Táxi','Moradia','Contas','Lazer','Jantar fora','Viagem','Saúde','Compras','Presentes','Outros'];
 let currentView = 'dashboard';
 const CATEGORIAS = ['Alimentação','Supermercado','Transporte','Uber / Táxi','Moradia','Contas','Lazer','Jantar fora','Viagem','Saúde','Compras','Presentes','Outros'];
 
@@ -688,7 +900,9 @@ function initFirebase() {
         loadCoupleData();
       } else {
         if (expensesUnsubscribe) { expensesUnsubscribe(); expensesUnsubscribe = null; }
-        expenses = []; users = []; currentUser = null;
+        if (recurringUnsubscribe) { recurringUnsubscribe(); recurringUnsubscribe = null; }
+        if (membersUnsubscribe) { membersUnsubscribe(); membersUnsubscribe = null; }
+        expenses = []; users = []; currentUser = null; recurring = []; membersByEmail = {};
         currentCoupleId = localStorage.getItem('gastosCasal_coupleId') || null;
         filteredExpenses = [];
         renderAll();
@@ -718,7 +932,8 @@ async function checkAccessAllowed(user = currentFirebaseUser) {
 }
 
 function applyCoupleIdForAuthenticatedUser() {
-  if (isMasterAdmin()) { currentCoupleId = MASTER_COUPLE_ID; localStorage.setItem('gastosCasal_coupleId', MASTER_COUPLE_ID); return currentCoupleId; }
+  // Workspace único e compartilhado: todo usuário autorizado (master ou convidado) usa o mesmo coupleId.
+  if (currentFirebaseUser) { currentCoupleId = MASTER_COUPLE_ID; localStorage.setItem('gastosCasal_coupleId', MASTER_COUPLE_ID); return currentCoupleId; }
   currentCoupleId = localStorage.getItem('gastosCasal_coupleId') || null;
   return currentCoupleId;
 }
@@ -927,6 +1142,53 @@ async function loadCoupleData() {
     renderAll();
     updateCurrentUserPill();
   }, (error) => { console.error("Erro Firestore:", error); });
+
+  // Sincroniza recorrentes, membros e registra o próprio perfil (foto do Google)
+  subscribeRecurring();
+  subscribeMembers();
+  upsertOwnMemberProfile();
+  maybeShowOnboarding();
+}
+
+// Registra/atualiza o perfil do usuário logado (nome + foto Google) para o casal ver
+async function upsertOwnMemberProfile() {
+  if (!firebaseDb || !currentFirebaseUser || !currentCoupleId) return;
+  const email = currentFirebaseUser.email;
+  if (!email) return;
+  try {
+    await firebaseDb.collection('members').doc(email).set({
+      email: email,
+      coupleId: currentCoupleId,
+      displayName: currentFirebaseUser.displayName || '',
+      photoURL: currentFirebaseUser.photoURL || '',
+      isMaster: isMasterAdmin(),
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (e) { console.warn('Não foi possível salvar perfil do membro:', e.code || e.message); }
+}
+
+function subscribeMembers() {
+  if (!firebaseDb || !currentCoupleId) return;
+  if (membersUnsubscribe) membersUnsubscribe();
+  membersUnsubscribe = firebaseDb.collection('members').where('coupleId','==',currentCoupleId).onSnapshot(snap => {
+    membersByEmail = {};
+    snap.forEach(d => { const m = d.data(); membersByEmail[(m.email || d.id).toLowerCase()] = m; });
+    renderPerPersonSpending();
+    if (currentView === 'usuarios') renderAccessControl();
+  }, err => console.warn('members snapshot:', err.code || err.message));
+}
+
+function subscribeRecurring() {
+  if (!firebaseDb || !currentCoupleId) return;
+  if (recurringUnsubscribe) recurringUnsubscribe();
+  recurringUnsubscribe = firebaseDb.collection('recurring').where('coupleId','==',currentCoupleId).onSnapshot(snap => {
+    recurring = [];
+    snap.forEach(d => recurring.push({ firebaseId: d.id, ...d.data() }));
+    recurring.sort((a,b) => (a.descricao||'').localeCompare(b.descricao||''));
+    materializeDueOccurrences();
+    if (currentView === 'recorrentes') renderRecurringView();
+    if (currentView === 'dashboard') renderUpcoming();
+  }, err => console.warn('recurring snapshot:', err.code || err.message));
 }
 
 async function saveData(expenseToSave = null) {
@@ -958,8 +1220,14 @@ function updateCurrentUserPill() {
 // ===================== HELPERS =====================
 function getVisibleExpenses() {
   if (!currentUser) return [];
-  return expenses.filter(exp => { if (!exp.visibility || exp.visibility === 'shared') return true; return exp.createdBy === currentUser.id; });
+  const myEmail = currentFirebaseUser && currentFirebaseUser.email ? currentFirebaseUser.email : null;
+  return expenses.filter(exp => {
+    if (!exp.visibility || exp.visibility === 'shared') return true;
+    return exp.createdBy === currentUser.id || (myEmail && exp.createdBy === myEmail);
+  });
 }
+// Identificador estável de quem criou (e-mail Google quando logado)
+function currentCreatorId() { return (currentFirebaseUser && currentFirebaseUser.email) ? currentFirebaseUser.email : (currentUser ? currentUser.id : 'p1'); }
 
 function calcularParticipacao(exp) {
   const v = parseFloat(exp.valor) || 0;
@@ -992,12 +1260,13 @@ function navigateTo(view) {
   const target = document.getElementById('view-' + view);
   if (target) target.classList.add('active');
   document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === view));
-  const titles = { dashboard:'Dashboard', lancamentos:'Lançamentos', relatorios:'Relatórios', usuarios:'Usuários' };
+  const titles = { dashboard:'Dashboard', lancamentos:'Lançamentos', relatorios:'Relatórios', recorrentes:'Recorrentes', usuarios:'Usuários' };
   const t = document.getElementById('page-title');
   if (t) t.textContent = titles[view] || view;
   if (view === 'relatorios') setTimeout(() => renderCharts(), 50);
   if (view === 'usuarios') renderUsersView();
-  if (view === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderRecentTransactions(); }
+  if (view === 'recorrentes') renderRecurringView();
+  if (view === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderUpcoming(); renderRecentTransactions(); }
   document.getElementById('app-sidebar')?.classList.remove('open');
   document.getElementById('sidebar-overlay')?.classList.remove('visible');
 }
@@ -1051,6 +1320,22 @@ function renderRecentTransactions() {
   }).join('');
 }
 
+function getMasterMember() { return membersByEmail[MASTER_ADMIN_EMAIL] || null; }
+function getPartnerMember() {
+  const keys = Object.keys(membersByEmail).filter(e => e !== MASTER_ADMIN_EMAIL);
+  return keys.length ? membersByEmail[keys[0]] : null;
+}
+// Foto do lado 'eu' (admin/p1) ou 'ele' (parceiro/p2), puxada do perfil Google de cada membro
+function getSidePhoto(side) {
+  const m = side === 'eu' ? getMasterMember() : getPartnerMember();
+  let photo = (m && m.photoURL) ? m.photoURL : '';
+  if (!photo && currentFirebaseUser && currentFirebaseUser.photoURL) {
+    const masterSide = (side === 'eu');
+    if ((masterSide && isMasterAdmin()) || (!masterSide && !isMasterAdmin())) photo = currentFirebaseUser.photoURL;
+  }
+  return photo;
+}
+
 function renderPerPersonSpending() {
   const container = document.getElementById('per-person-list');
   if (!container) return;
@@ -1058,12 +1343,11 @@ function renderPerPersonSpending() {
   const s = calcularSaldo(list);
   const myName = currentUser ? currentUser.name : 'Você';
   const otherName = getOtherUserName();
-  const myPhoto = (currentFirebaseUser && currentFirebaseUser.photoURL) ? currentFirebaseUser.photoURL : '';
 
   const card = (name, paid, part, photo, color) => {
     const initials = getUserInitialsByName(name);
     const img = photo
-      ? `<img class="pp-avatar-img" src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" onerror="this.remove()">`
+      ? `<img class="pp-avatar-img" src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" referrerpolicy="no-referrer" onerror="this.remove()">`
       : '';
     return `<div class="pp-card">
       <div class="pp-avatar-wrap">
@@ -1079,9 +1363,335 @@ function renderPerPersonSpending() {
   };
 
   container.innerHTML =
-    card(myName, s.totalPagoEu, s.minhaParticipacaoTotal, myPhoto, '#6366f1') +
-    card(otherName, s.totalPagoEle, s.deleParticipacaoTotal, '', '#ec4899');
+    card(myName, s.totalPagoEu, s.minhaParticipacaoTotal, getSidePhoto('eu'), '#6366f1') +
+    card(otherName, s.totalPagoEle, s.deleParticipacaoTotal, getSidePhoto('ele'), '#ec4899');
 }
+
+// ===================== RECORRENTES =====================
+function isoToDate(iso) { return new Date(iso + 'T12:00:00'); }
+function dateToIso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function todayIso() { return dateToIso(new Date()); }
+function clampDay(year, month0, day) { const last = new Date(year, month0+1, 0).getDate(); return Math.min(day, last); }
+function strHash(s) { let h = 0; s = String(s||''); for (let i=0;i<s.length;i++){ h = (h<<5)-h + s.charCodeAt(i) | 0; } return Math.abs(h); }
+const WEEKDAYS_PT = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+function occurrencesBetween(rule, fromIso, toIso) {
+  const out = [];
+  if (!rule.inicio) return out;
+  const start = rule.inicio > fromIso ? rule.inicio : fromIso;
+  const endIso = rule.fim ? (rule.fim < toIso ? rule.fim : toIso) : toIso;
+  if (start > endIso) return out;
+  const freq = rule.frequencia || 'monthly';
+  let guard = 0;
+  if (freq === 'monthly') {
+    const day = parseInt(rule.dia) || isoToDate(rule.inicio).getDate();
+    let d = isoToDate(rule.inicio); d = new Date(d.getFullYear(), d.getMonth(), 1, 12);
+    while (guard++ < 1200) {
+      const iso = dateToIso(new Date(d.getFullYear(), d.getMonth(), clampDay(d.getFullYear(), d.getMonth(), day), 12));
+      if (iso > endIso) break;
+      if (iso >= start && iso >= rule.inicio) out.push(iso);
+      d = new Date(d.getFullYear(), d.getMonth()+1, 1, 12);
+    }
+  } else if (freq === 'weekly') {
+    const wd = (rule.dia !== '' && rule.dia != null) ? parseInt(rule.dia) : isoToDate(rule.inicio).getDay();
+    let d = isoToDate(rule.inicio);
+    while (d.getDay() !== wd) d.setDate(d.getDate()+1);
+    while (guard++ < 1600) {
+      const iso = dateToIso(d);
+      if (iso > endIso) break;
+      if (iso >= start) out.push(iso);
+      d.setDate(d.getDate()+7);
+    }
+  } else if (freq === 'yearly') {
+    const base = isoToDate(rule.inicio); let y = base.getFullYear();
+    while (guard++ < 120) {
+      const iso = dateToIso(new Date(y, base.getMonth(), clampDay(y, base.getMonth(), base.getDate()), 12));
+      if (iso > endIso) break;
+      if (iso >= start && iso >= rule.inicio) out.push(iso);
+      y++;
+    }
+  }
+  return out;
+}
+
+let materializing = false;
+async function materializeDueOccurrences() {
+  if (materializing || !firebaseDb || !currentCoupleId) return;
+  materializing = true;
+  const today = todayIso();
+  try {
+    for (const rule of recurring) {
+      if (rule.ativo === false) continue;
+      const rid = rule.id || rule.firebaseId;
+      const from = rule.lastGenerated ? dateToIso(new Date(isoToDate(rule.lastGenerated).getTime() + 86400000)) : rule.inicio;
+      if (!from) continue;
+      const occs = occurrencesBetween(rule, from, today);
+      for (const occ of occs) {
+        const docId = 'rec_' + rid + '_' + occ;
+        const numId = parseInt(occ.replace(/-/g,'')) * 1000 + (strHash(rid) % 1000);
+        await firebaseDb.collection('expenses').doc(docId).set({
+          id: numId, descricao: rule.descricao, data: occ, valor: rule.valor,
+          categoria: rule.categoria, pagoPor: rule.pagoPor || 'eu', divisao: rule.divisao || '50-50',
+          createdBy: rule.createdBy || (currentUser ? currentUser.id : 'p1'),
+          visibility: rule.visibility || 'shared', coupleId: currentCoupleId,
+          recurringId: rid, occurrenceKey: occ, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      if (rule.lastGenerated !== today) {
+        await firebaseDb.collection('recurring').doc(rule.firebaseId).set({ lastGenerated: today }, { merge: true });
+        rule.lastGenerated = today;
+      }
+    }
+  } catch (e) { console.warn('Materialização de recorrentes falhou:', e.code || e.message); }
+  materializing = false;
+}
+
+function freqLabel(f) { return f === 'weekly' ? 'Semanal' : f === 'yearly' ? 'Anual' : 'Mensal'; }
+function recurringScheduleText(r) {
+  if (r.frequencia === 'weekly') return 'Toda ' + WEEKDAYS_PT[(parseInt(r.dia)||0)];
+  if (r.frequencia === 'yearly') return 'Todo ano em ' + formatDateBR(r.inicio).slice(0,5);
+  return 'Todo dia ' + (parseInt(r.dia) || isoToDate(r.inicio).getDate());
+}
+function nextOccurrenceIso(rule) {
+  const today = todayIso();
+  const horizon = dateToIso(new Date(Date.now() + 400*86400000));
+  const occs = occurrencesBetween(rule, today, horizon);
+  return occs.length ? occs[0] : null;
+}
+
+function getUpcomingOccurrences(daysAhead = 60) {
+  const today = todayIso();
+  const horizon = dateToIso(new Date(Date.now() + daysAhead*86400000));
+  const items = [];
+  recurring.forEach(rule => {
+    if (rule.ativo === false) return;
+    if (rule.visibility === 'private' && currentUser && rule.createdBy && rule.createdBy !== currentUser.id) return;
+    occurrencesBetween(rule, today, horizon).forEach(iso => {
+      if (iso > today) items.push({ date: iso, descricao: rule.descricao, valor: rule.valor, categoria: rule.categoria, pagoPor: rule.pagoPor || 'eu', source: 'rec' });
+    });
+  });
+  // despesas avulsas agendadas para o futuro (sem recurringId)
+  getVisibleExpenses().forEach(e => { if (!e.recurringId && e.data > today && e.data <= horizon) items.push({ date: e.data, descricao: e.descricao, valor: e.valor, categoria: e.categoria, pagoPor: e.pagoPor, source: 'one' }); });
+  items.sort((a,b) => a.date.localeCompare(b.date));
+  return items;
+}
+
+function renderUpcoming() {
+  const el = document.getElementById('upcoming-list');
+  if (el) {
+    const items = getUpcomingOccurrences(60).slice(0, 6);
+    if (!items.length) {
+      el.innerHTML = '<div class="empty-state" style="padding:20px 8px"><div style="font-size:13px">Nenhuma despesa nas próximas semanas.</div><button class="btn-link" onclick="navigateTo(\'recorrentes\')" style="margin-top:6px">Cadastrar recorrente →</button></div>';
+    } else {
+      const meses = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+      el.innerHTML = items.map(it => {
+        const d = isoToDate(it.date);
+        const badge = it.source === 'rec' ? '<span class="up-badge">Recorrente</span>' : '';
+        return `<div class="up-row">
+          <div class="up-date"><div class="d">${d.getDate()}</div><div class="m">${meses[d.getMonth()]}</div></div>
+          <div class="up-info"><div class="up-desc">${escapeHtml(it.descricao)}${badge}</div><div class="up-meta">${escapeHtml(it.categoria)}</div></div>
+          <div class="up-amount">${formatMoney(it.valor)}</div>
+        </div>`;
+      }).join('');
+    }
+  }
+  renderCalendar();
+}
+
+function changeCalendarMonth(delta) {
+  calendarRefDate = new Date(calendarRefDate.getFullYear(), calendarRefDate.getMonth() + delta, 1);
+  renderCalendar();
+}
+
+function getDueMapForMonth(year, month0) {
+  const map = {};
+  const first = dateToIso(new Date(year, month0, 1, 12));
+  const last = dateToIso(new Date(year, month0+1, 0, 12));
+  recurring.forEach(rule => {
+    if (rule.ativo === false) return;
+    if (rule.visibility === 'private' && currentUser && rule.createdBy && rule.createdBy !== currentUser.id) return;
+    occurrencesBetween(rule, first, last).forEach(iso => { (map[iso] = map[iso] || {}).rec = true; });
+  });
+  getVisibleExpenses().forEach(e => { if (!e.recurringId && e.data >= first && e.data <= last) (map[e.data] = map[e.data] || {}).one = true; });
+  return map;
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const title = document.getElementById('cal-title');
+  if (!grid || !title) return;
+  const y = calendarRefDate.getFullYear(), m = calendarRefDate.getMonth();
+  const monthName = calendarRefDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  title.textContent = monthName;
+  const dueMap = getDueMapForMonth(y, m);
+  const today = todayIso();
+  const firstDow = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  let html = ['D','S','T','Q','Q','S','S'].map(w => `<div class="cal-wd">${w}</div>`).join('');
+  for (let i = firstDow - 1; i >= 0; i--) html += `<div class="cal-day muted">${prevDays - i}</div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const due = dueMap[iso];
+    let cls = 'cal-day';
+    if (iso === today) cls += ' today';
+    if (due) cls += ' has-due';
+    let marks = '';
+    if (due) { marks = `<div class="cal-marks">${due.rec ? '<span class="cal-dot rec"></span>' : ''}${due.one ? '<span class="cal-dot one"></span>' : ''}</div>`; }
+    const click = due ? ` onclick="navigateTo('recorrentes')" style="cursor:pointer"` : '';
+    html += `<div class="${cls}"${click}>${d}${marks}</div>`;
+  }
+  const totalCells = firstDow + daysInMonth;
+  const trailing = (7 - (totalCells % 7)) % 7;
+  for (let i = 1; i <= trailing; i++) html += `<div class="cal-day muted">${i}</div>`;
+  grid.innerHTML = html;
+}
+
+function openRecurringModal() {
+  if (!currentUser) { alert('É necessário estar logado.'); return; }
+  editingRecurringId = null;
+  document.getElementById('recurring-modal-title').textContent = 'Nova despesa recorrente';
+  document.getElementById('rec-descricao').value = '';
+  document.getElementById('rec-valor').value = '';
+  document.getElementById('rec-categoria').value = 'Contas';
+  document.getElementById('rec-frequencia').value = 'monthly';
+  document.getElementById('rec-dia').value = new Date().getDate();
+  document.getElementById('rec-inicio').value = todayIso();
+  document.getElementById('rec-fim').value = '';
+  document.getElementById('rec-ativo').checked = true;
+  setSegmentValue('rec-pago', 'eu');
+  setSegmentValue('rec-divisao', '50-50');
+  setSegmentValue('rec-visibility', 'shared');
+  updateRecurringDayLabel();
+  document.getElementById('recurring-backdrop').classList.add('active');
+  setTimeout(() => document.getElementById('rec-descricao').focus(), 80);
+}
+
+function editRecurring(firebaseId) {
+  const r = recurring.find(x => x.firebaseId === firebaseId);
+  if (!r) return;
+  editingRecurringId = firebaseId;
+  document.getElementById('recurring-modal-title').textContent = 'Editar recorrente';
+  document.getElementById('rec-descricao').value = r.descricao || '';
+  document.getElementById('rec-valor').value = r.valor || '';
+  const catSel = document.getElementById('rec-categoria');
+  if ([...catSel.options].some(o => o.value === r.categoria)) catSel.value = r.categoria; else catSel.value = 'Outros';
+  document.getElementById('rec-frequencia').value = r.frequencia || 'monthly';
+  document.getElementById('rec-dia').value = (r.dia != null ? r.dia : '');
+  document.getElementById('rec-inicio').value = r.inicio || todayIso();
+  document.getElementById('rec-fim').value = r.fim || '';
+  document.getElementById('rec-ativo').checked = r.ativo !== false;
+  setSegmentValue('rec-pago', r.pagoPor || 'eu');
+  setSegmentValue('rec-divisao', r.divisao || '50-50');
+  setSegmentValue('rec-visibility', r.visibility || 'shared');
+  updateRecurringDayLabel();
+  document.getElementById('recurring-backdrop').classList.add('active');
+}
+
+function closeRecurringModal() { document.getElementById('recurring-backdrop').classList.remove('active'); editingRecurringId = null; }
+
+function updateRecurringDayLabel() {
+  const freq = document.getElementById('rec-frequencia').value;
+  const label = document.getElementById('rec-dia-label');
+  const input = document.getElementById('rec-dia');
+  if (freq === 'weekly') { label.textContent = 'Dia da semana (0=Dom … 6=Sáb)'; input.max = 6; input.placeholder = 'Ex: 1 (segunda)'; }
+  else if (freq === 'yearly') { label.textContent = 'Usa o dia/mês do Início'; input.value = ''; input.placeholder = '—'; }
+  else { label.textContent = 'Dia do mês (1–31)'; input.max = 31; input.placeholder = 'Ex: 5'; }
+}
+
+async function saveRecurring() {
+  const descricao = document.getElementById('rec-descricao').value.trim();
+  const valor = parseFloat(document.getElementById('rec-valor').value);
+  const categoria = document.getElementById('rec-categoria').value;
+  const frequencia = document.getElementById('rec-frequencia').value;
+  const inicio = document.getElementById('rec-inicio').value;
+  const fim = document.getElementById('rec-fim').value || '';
+  let dia = document.getElementById('rec-dia').value;
+  const ativo = document.getElementById('rec-ativo').checked;
+  const pagoPor = getSegmentValue('rec-pago') || 'eu';
+  const divisao = getSegmentValue('rec-divisao') || '50-50';
+  const visibility = getSegmentValue('rec-visibility') || 'shared';
+  if (!descricao || !valor || valor <= 0 || !inicio) { alert('Preencha descrição, valor e data de início.'); return; }
+  if (frequencia === 'yearly') dia = ''; else dia = (dia === '' ? null : parseInt(dia));
+  if (!currentUser) { alert('É necessário estar logado.'); return; }
+  if (!firebaseDb || !currentCoupleId) { alert('Sincronização indisponível.'); return; }
+  const rid = editingRecurringId ? (recurring.find(r => r.firebaseId === editingRecurringId)?.id || 'rule_' + Date.now()) : 'rule_' + Date.now();
+  const docId = editingRecurringId || rid;
+  const existing = editingRecurringId ? recurring.find(r => r.firebaseId === editingRecurringId) : null;
+  const data = {
+    id: rid, descricao, valor, categoria, frequencia, dia, inicio, fim,
+    pagoPor, divisao, visibility, ativo, createdBy: (existing && existing.createdBy) || currentCreatorId(),
+    coupleId: currentCoupleId, lastGenerated: (existing && existing.lastGenerated) || null,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  try {
+    await firebaseDb.collection('recurring').doc(docId).set(data, { merge: true });
+    closeRecurringModal();
+  } catch (e) { alert('Erro ao salvar recorrente: ' + (e.message || e.code || '')); }
+}
+
+async function deleteRecurring(firebaseId) {
+  const r = recurring.find(x => x.firebaseId === firebaseId);
+  if (!r) return;
+  if (!confirm(`Excluir a recorrente "${r.descricao}"?\n\nOs lançamentos já gerados continuam no histórico.`)) return;
+  try { await firebaseDb.collection('recurring').doc(firebaseId).delete(); }
+  catch (e) { alert('Erro ao excluir: ' + (e.message || e.code || '')); }
+}
+
+async function toggleRecurringActive(firebaseId) {
+  const r = recurring.find(x => x.firebaseId === firebaseId);
+  if (!r) return;
+  try { await firebaseDb.collection('recurring').doc(firebaseId).set({ ativo: r.ativo === false }, { merge: true }); }
+  catch (e) { alert('Erro: ' + (e.message || e.code || '')); }
+}
+
+function renderRecurringView() {
+  const el = document.getElementById('recurring-list');
+  if (!el) return;
+  const visible = recurring.filter(r => !(r.visibility === 'private' && currentUser && r.createdBy && r.createdBy !== currentUser.id));
+  if (!visible.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:40px 16px"><div style="font-size:38px;margin-bottom:8px">🔄</div><div style="font-weight:600;margin-bottom:4px">Nenhuma despesa recorrente</div><div style="margin-bottom:12px">Cadastre contas fixas para o app lançar automaticamente.</div><button class="btn btn-primary" onclick="openRecurringModal()">+ Nova recorrente</button></div>`;
+    return;
+  }
+  el.innerHTML = visible.map(r => {
+    const next = nextOccurrenceIso(r);
+    const nextTxt = r.ativo === false ? 'Pausada' : (next ? 'Próxima: ' + formatDateBR(next) : 'Sem próximas');
+    const privateTag = r.visibility === 'private' ? ' · 🔒 Privada' : '';
+    return `<div class="rec-card ${r.ativo === false ? 'inactive' : ''}">
+      <div class="rec-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 2v6h6"/><path d="M21 12A9 9 0 0 0 6 5.3L3 8"/><path d="M21 22v-6h-6"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/></svg></div>
+      <div class="rec-main">
+        <div class="rec-name">${escapeHtml(r.descricao)} <span class="rec-freq-badge">${freqLabel(r.frequencia)}</span></div>
+        <div class="rec-sub">${recurringScheduleText(r)} · ${escapeHtml(r.categoria)}${privateTag} · ${nextTxt}</div>
+      </div>
+      <div class="rec-amount">${formatMoney(r.valor)}</div>
+      <div class="rec-actions">
+        <button class="action-btn" onclick="toggleRecurringActive('${r.firebaseId}')" title="${r.ativo === false ? 'Reativar' : 'Pausar'}">${r.ativo === false ? '▶' : '⏸'}</button>
+        <button class="action-btn" onclick="editRecurring('${r.firebaseId}')">Editar</button>
+        <button class="action-btn delete" onclick="deleteRecurring('${r.firebaseId}')">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== ONBOARDING (convidados) =====================
+function maybeShowOnboarding() {
+  if (!currentFirebaseUser || !currentFirebaseUser.email) return;
+  const key = 'gastosCasal_onboarded_' + currentFirebaseUser.email.toLowerCase();
+  if (localStorage.getItem(key)) return;
+  const sub = document.getElementById('onboarding-sub');
+  if (sub) {
+    const nome = (currentFirebaseUser.displayName || '').split(' ')[0];
+    sub.textContent = isMasterAdmin()
+      ? 'Tudo pronto! Veja um resumo rápido de como usar o app:'
+      : `${nome ? nome + ', você' : 'Você'} foi convidado(a) para o controle de despesas do casal. Veja como funciona:`;
+  }
+  setTimeout(() => document.getElementById('onboarding-backdrop')?.classList.add('active'), 600);
+}
+function closeOnboarding() {
+  document.getElementById('onboarding-backdrop')?.classList.remove('active');
+  if (currentFirebaseUser && currentFirebaseUser.email) localStorage.setItem('gastosCasal_onboarded_' + currentFirebaseUser.email.toLowerCase(), '1');
+}
+function showOnboarding() { document.getElementById('onboarding-backdrop')?.classList.add('active'); }
 
 // ===================== CONTROLE DE ACESSO (allowlist de e-mails) =====================
 async function renderAccessControl() {
@@ -1103,14 +1713,26 @@ async function renderAccessControl() {
       <div class="user-card-info"><div class="user-card-name">${escapeHtml(MASTER_ADMIN_EMAIL)}</div><div class="user-card-sub">Administrador · acesso total</div></div>
     </div>`;
     if (!rows.length) {
-      html += '<p style="color:var(--text-2);font-size:13px;padding:6px 0">Nenhum e-mail liberado ainda. Adicione abaixo para dar acesso a outra pessoa.</p>';
+      html += '<p style="color:var(--text-2);font-size:13px;padding:6px 0">Nenhuma pessoa convidada ainda. Adicione o e-mail Google de quem você quer convidar abaixo.</p>';
     } else {
       const palette = ['#ec4899','#10b981','#f59e0b','#0ea5e9','#8b5cf6'];
-      html += rows.map((r, i) => `<div class="user-card">
-        <div class="user-card-avatar" style="background:${palette[i%palette.length]}">${getUserInitialsByName(r.id)}</div>
-        <div class="user-card-info"><div class="user-card-name">${escapeHtml(r.id)}</div><div class="user-card-sub">Acesso liberado</div></div>
-        <div class="user-card-btns"><button class="ubtn ubtn-danger" onclick="removeAllowedEmail('${escapeHtml(r.id)}')">Remover</button></div>
-      </div>`).join('');
+      html += rows.map((r, i) => {
+        const member = membersByEmail[(r.id||'').toLowerCase()];
+        const aceitou = !!member;
+        const photo = member && member.photoURL ? member.photoURL : '';
+        const nome = member && member.displayName ? member.displayName : r.id;
+        const avatar = photo
+          ? `<div class="user-card-avatar" style="background:${palette[i%palette.length]};position:relative;overflow:hidden;padding:0"><img src="${escapeHtml(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()"></div>`
+          : `<div class="user-card-avatar" style="background:${palette[i%palette.length]}">${getUserInitialsByName(nome)}</div>`;
+        const status = aceitou
+          ? '<span style="color:var(--success);font-weight:600">● Ativo</span> · entrou e aceitou'
+          : '<span style="color:var(--warning);font-weight:600">● Convite pendente</span> · ainda não entrou';
+        return `<div class="user-card">
+          ${avatar}
+          <div class="user-card-info"><div class="user-card-name">${escapeHtml(nome)}</div><div class="user-card-sub">${escapeHtml(r.id)}<br>${status}</div></div>
+          <div class="user-card-btns"><button class="ubtn ubtn-danger" onclick="removeAllowedEmail('${escapeHtml(r.id)}')">Remover</button></div>
+        </div>`;
+      }).join('');
     }
     listEl.innerHTML = html;
   } catch (e) {
@@ -1328,7 +1950,7 @@ function renderAll() {
   renderKPIs();
   renderTable();
   if (currentView === 'relatorios') renderCharts();
-  if (currentView === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderRecentTransactions(); }
+  if (currentView === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderUpcoming(); renderRecentTransactions(); }
 }
 
 // ===================== MODAL / FORM =====================
@@ -1392,7 +2014,7 @@ function saveExpense() {
     const idx = expenses.findIndex(e => e.id === editingId);
     if (idx !== -1) { expenses[idx] = { ...expenses[idx], descricao:desc, data, valor, categoria, pagoPor, divisao, visibility }; saveData(expenses[idx]); }
   } else {
-    const newExp = { id:Date.now(), descricao:desc, data, valor, categoria, pagoPor, divisao, createdBy:currentUser.id, visibility };
+    const newExp = { id:Date.now(), descricao:desc, data, valor, categoria, pagoPor, divisao, createdBy:currentCreatorId(), visibility };
     expenses.unshift(newExp);
     saveData(newExp);
   }
@@ -1591,7 +2213,10 @@ function init() {
     }
     if (e.key==='Escape') {
       const modal=document.getElementById('modal-backdrop'); const login=document.getElementById('login-backdrop');
-      if (modal && modal.classList.contains('active')) closeModal();
+      const rec=document.getElementById('recurring-backdrop'); const onb=document.getElementById('onboarding-backdrop');
+      if (rec && rec.classList.contains('active')) closeRecurringModal();
+      else if (onb && onb.classList.contains('active')) closeOnboarding();
+      else if (modal && modal.classList.contains('active')) closeModal();
       else if (login && login.style.display==='flex') closeLogin();
     }
   });

@@ -14,7 +14,7 @@ service cloud.firestore {
       return isSignedIn() && userEmail() == 'lucianomjf14@gmail.com';
     }
 
-    // Acesso liberado: o admin master OU quem tiver o e-mail cadastrado em /allowedUsers
+    // Acesso liberado: admin master OU quem tiver o e-mail cadastrado em /allowedUsers
     function isAllowed() {
       return isSignedIn() && (
         isMaster() ||
@@ -22,7 +22,7 @@ service cloud.firestore {
       );
     }
 
-    function hasAllowedShape() {
+    function expenseShape() {
       return request.resource.data.keys().hasOnly([
         'id',
         'firebaseId',
@@ -35,14 +35,27 @@ service cloud.firestore {
         'createdBy',
         'visibility',
         'coupleId',
-        'updatedAt'
+        'updatedAt',
+        'recurringId',
+        'occurrenceKey'
       ]);
     }
 
     match /expenses/{docId} {
       allow read: if isAllowed();
-      allow create, update: if isAllowed() && hasAllowedShape();
+      allow create, update: if isAllowed() && expenseShape();
       allow delete: if isAllowed();
+    }
+
+    // Modelos de despesas recorrentes
+    match /recurring/{docId} {
+      allow read, create, update, delete: if isAllowed();
+    }
+
+    // Perfil de cada membro (nome/foto do Google). Cada um escreve o seu; master escreve qualquer um.
+    match /members/{email} {
+      allow read: if isAllowed();
+      allow write: if isMaster() || (isSignedIn() && userEmail() == email);
     }
 
     // Lista de e-mails autorizados. Só o admin master pode gerenciar.
