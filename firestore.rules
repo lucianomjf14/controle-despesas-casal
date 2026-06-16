@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasAllowedShape() {
+      return request.resource.data.keys().hasOnly([
+        'id',
+        'firebaseId',
+        'descricao',
+        'data',
+        'valor',
+        'categoria',
+        'pagoPor',
+        'divisao',
+        'createdBy',
+        'visibility',
+        'coupleId',
+        'updatedAt'
+      ]);
+    }
+
+    match /expenses/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && hasAllowedShape();
+      allow delete: if isSignedIn();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

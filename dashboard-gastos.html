@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Despesas</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root {
+  --bg:#f4f6fb; --bg-card:#ffffff; --accent:#6366f1; --accent-hover:#4f46e5;
+  --success:#10b981; --danger:#ef4444; --warning:#f59e0b; --pink:#ec4899;
+  --border:#e8edf5; --text:#0f172a; --text-2:#64748b; --text-3:#94a3b8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow:0 4px 12px rgba(0,0,0,0.08);
+  --radius:16px; --radius-sm:10px; --sidebar-w:280px; --bottom-nav-h:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;}
+
+/* AUTH */
+.auth-screen{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:24px;background:#08201f;}
+.auth-screen.active{display:flex;}
+.auth-card{
+  position:relative;width:100%;max-width:430px;min-height:min(760px,calc(100dvh - 48px));
+  display:flex;flex-direction:column;padding:0;color:#fff;overflow:hidden;border-radius:30px;
+  box-shadow:0 40px 90px rgba(0,0,0,0.55);isolation:isolate;
+  background:linear-gradient(165deg,#2f615b 0%,#14403c 48%,#08201f 100%);
+}
+/* photographic layer + dark gradient overlay */
+.auth-card::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:
+    linear-gradient(to bottom,rgba(14,42,40,0.10) 0%,rgba(11,32,31,0.45) 40%,rgba(8,24,23,0.86) 72%,rgba(6,18,17,0.97) 100%),
+    url('https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=900&q=70') center/cover no-repeat;
+}
+.auth-card-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:38px 30px 36px;}
+
+/* Brand top */
+.auth-hero-logo{display:inline-flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:0.3px;}
+.auth-hero-logo .logo-mark{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.auth-hero-logo b{font-weight:800;}
+.auth-hero-logo span{font-weight:400;opacity:0.9;}
+
+/* Headline pinned above form */
+.auth-headline{margin-top:auto;margin-bottom:22px;}
+.auth-headline h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-0.5px;margin-bottom:9px;text-shadow:0 2px 18px rgba(0,0,0,0.35);}
+.auth-headline p{font-size:14px;line-height:1.55;color:rgba(255,255,255,0.82);max-width:320px;}
+
+/* Form */
+.auth-form{display:grid;gap:13px;}
+.auth-field{display:grid;gap:6px;}
+.auth-field label{font-size:12px;font-weight:600;color:rgba(255,255,255,0.9);display:flex;align-items:center;gap:6px;}
+.auth-field input{width:100%;border:1px solid rgba(255,255,255,0.22);border-radius:14px;padding:15px 16px;font-size:15px;color:#fff;background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);transition:all .18s;}
+.auth-field input::placeholder{color:rgba(255,255,255,0.62);}
+.auth-field input:focus{outline:none;border-color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.18);box-shadow:0 0 0 4px rgba(255,255,255,0.10);}
+.auth-field-hint{font-size:11px;color:rgba(255,255,255,0.6);}
+.auth-actions{display:grid;gap:10px;margin-top:4px;}
+.auth-divider{display:flex;align-items:center;gap:14px;color:rgba(255,255,255,0.6);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:6px 0;}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,0.22);}
+.google-signin-btn{justify-content:center;background:rgba(255,255,255,0.95);color:#0f2a28;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.22);transition:all .18s;}
+.google-signin-btn:hover:not(:disabled){background:#fff;transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,0.28);}
+.google-signin-btn:active:not(:disabled){transform:translateY(0);}
+.google-signin-btn:disabled{opacity:0.7;cursor:default;}
+.google-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0;}
+.auth-muted{font-size:11.5px;color:rgba(255,255,255,0.72);line-height:1.5;display:flex;align-items:flex-start;gap:8px;margin-top:2px;}
+.auth-muted svg{flex-shrink:0;margin-top:1px;color:rgba(255,255,255,0.55);}
+.auth-muted strong{color:rgba(255,255,255,0.92);}
+.auth-message{display:none;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.45;}
+.auth-message.active{display:block;}
+.auth-message.error{color:#fecaca;background:rgba(153,27,27,0.35);border:1px solid rgba(248,113,113,0.4);}
+.auth-message.info{color:#bae6fd;background:rgba(2,132,199,0.22);border:1px solid rgba(56,189,248,0.35);}
+@media(max-width:640px){.auth-screen{padding:0;}.auth-card{border-radius:0;max-width:none;min-height:100dvh;}.auth-card-inner{padding:46px 26px 40px;}}
+@media(min-height:820px) and (min-width:641px){.auth-card{min-height:740px;}}
+
+/* BEAUTIFUL SHADOW */
+.beautiful-shadow{box-shadow:0 0 0 1px rgba(0,0,0,0.06),0 1px 1px -0.5px rgba(0,0,0,0.06),0 3px 3px -1.5px rgba(0,0,0,0.06),0 6px 6px -3px rgba(0,0,0,0.06),0 12px 12px -6px rgba(0,0,0,0.06),0 24px 24px -12px rgba(0,0,0,0.06);}
+
+/* SIDEBAR */
+.app-sidebar{position:fixed;left:0;top:0;height:100vh;width:var(--sidebar-w);background:#18181b;border-right:1px solid #27272a;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;z-index:60;box-shadow:4px 0 24px rgba(0,0,0,0.18);transition:transform 0.25s ease;}
+.sidebar-account-header{display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid #27272a;flex-shrink:0;}
+.sidebar-app-trigger{display:flex;align-items:center;gap:8px;min-width:0;background:#27272a;border:1px solid #3f3f46;border-radius:12px;color:#f4f4f5;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.2s;white-space:nowrap;}
+.sidebar-app-trigger:hover{background:#3f3f46;}
+.sidebar-icon{width:16px;height:16px;flex-shrink:0;color:#a1a1aa;}
+.sidebar-compose-area{padding:20px 16px 0;flex-shrink:0;}
+.sidebar-compose-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(to right,#e4e4e7,#f4f4f5);color:#18181b;border:none;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.sidebar-compose-btn:hover{background:#fafafa;}
+.sidebar-nav{padding:20px 4px;display:flex;flex-direction:column;flex:1;user-select:none;font-size:14px;}
+.sidebar-nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:1px 8px;border-radius:12px;color:#a1a1aa;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.15s;cursor:pointer;border:none;background:none;text-align:left;width:calc(100% - 16px);}
+.sidebar-nav-item:hover{background:#27272a;color:#f4f4f5;}
+.sidebar-nav-item.active{background:linear-gradient(to right,#3f3f46,#52525b);color:#f4f4f5;}
+.sidebar-nav-item svg{flex-shrink:0;}
+.sidebar-sep{margin:8px 16px;border:none;border-top:1px solid #27272a;}
+.sidebar-section-label{padding:8px 24px 4px;font-size:11px;font-weight:700;color:#52525b;text-transform:uppercase;letter-spacing:0.06em;}
+.sidebar-footer{padding:16px;border-top:1px solid #27272a;flex-shrink:0;}
+.sidebar-user-pill{display:block;background:#27272a;border:1px solid #3f3f46;color:#a1a1aa;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;text-align:left;transition:background 0.2s,color 0.2s;}
+.sidebar-user-pill:hover{background:#3f3f46;color:#f4f4f5;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:55;}
+.sidebar-overlay.visible{display:block;}
+@media(max-width:768px){
+  .app-sidebar{transform:translateX(-100%);}
+  .app-sidebar.open{transform:translateX(0);}
+}
+
+/* ACCOUNT MENU */
+.account-avatar-wrap{position:relative;width:40px;height:40px;flex:0 0 auto;}
+.account-avatar,.account-avatar-fallback{width:40px;height:40px;border-radius:12px;border:2px solid #3f3f46;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#27272a;color:#e4e4e7;font-size:13px;font-weight:700;}
+.account-avatar-fallback{position:absolute;inset:0;}
+.account-avatar{position:absolute;inset:0;z-index:1;}
+.account-avatar:not([src]),.account-avatar[src=""]{display:none;}
+.account-online-dot{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#34d399;border:2px solid #18181b;border-radius:999px;}
+.account-menu{margin:8px 12px 4px;border-radius:12px;background:#27272a;border:1px solid #3f3f46;padding:20px;font-size:14px;}
+.account-menu[hidden]{display:none;}
+.account-menu-user{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #3f3f46;}
+.account-menu-name{color:#f4f4f5;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.account-menu-email{color:#a1a1aa;font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.account-menu-status{display:flex;align-items:center;gap:8px;color:#a1a1aa;font-size:12px;margin-top:8px;}
+.account-menu-status-dot{width:8px;height:8px;background:#34d399;border-radius:999px;}
+.account-menu-action{display:flex;align-items:center;gap:12px;width:100%;padding:10px 8px;border:0;border-radius:8px;background:transparent;color:#d4d4d8;text-align:left;cursor:pointer;transition:background 0.2s,color 0.2s;}
+.account-menu-action:hover{background:#3f3f46;color:#f4f4f5;}
+.account-menu-action.danger{color:#f87171;}
+.account-icon{width:16px;height:16px;flex:0 0 auto;}
+
+/* APP LAYOUT */
+.app-main{margin-left:var(--sidebar-w);min-height:100vh;background:var(--bg);}
+@media(max-width:768px){.app-main{margin-left:0;padding-bottom:var(--bottom-nav-h);}}
+
+/* TOP BAR */
+.app-top-bar{display:flex;align-items:center;gap:12px;padding:20px 24px 16px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border);}
+.hamburger-btn{display:none;width:40px;height:40px;align-items:center;justify-content:center;background:white;border:1px solid var(--border);border-radius:10px;cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent;}
+@media(max-width:768px){.hamburger-btn{display:flex;}.app-top-bar{padding:14px 16px 12px;}}
+.page-title{font-size:22px;font-weight:700;flex:1;color:var(--text);}
+.top-bar-right{display:flex;gap:8px;align-items:center;}
+
+/* VIEWS */
+.app-view{display:none;padding:20px 24px 32px;}
+.app-view.active{display:block;animation:fadeUp 0.2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.app-view{padding:14px 16px 24px;}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{background:var(--accent-hover);}
+.btn-secondary{background:#f1f5f9;color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{background:#e2e8f0;}
+.btn-danger{background:var(--danger);color:white;}
+.btn-sm{padding:7px 12px;font-size:13px;}
+.btn-link{background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:0;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+@media(min-width:640px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+.kpi-card{background:var(--bg-card);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.kpi-label{font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.kpi-value{font-size:22px;font-weight:800;line-height:1.1;margin-bottom:4px;font-feature-settings:"tnum";}
+.kpi-sub{font-size:12px;color:var(--text-2);}
+.kpi-balance{font-size:12px;padding:3px 8px;border-radius:999px;display:inline-block;margin-top:4px;}
+.kpi-balance-card{background:linear-gradient(135deg,#6366f1,#818cf8);color:white;border:none;}
+.kpi-balance-card .kpi-label,.kpi-balance-card .kpi-sub{color:rgba(255,255,255,0.85);}
+.kpi-balance-card .kpi-value{color:white;}
+.kpi-balance.positive,.kpi-balance.negative{background:rgba(255,255,255,0.25);color:white;}
+
+/* DASHBOARD */
+.dash-greeting{margin-bottom:20px;}
+.greeting-text{font-size:22px;font-weight:700;}
+.greeting-sub{font-size:14px;color:var(--text-2);}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-size:12px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;}
+
+/* RECENT TX */
+.tx-row{display:flex;align-items:center;gap:12px;background:var(--bg-card);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border);margin-bottom:8px;transition:all 0.15s;}
+.tx-row:hover{box-shadow:var(--shadow);border-color:#c7d2fe;}
+.tx-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tx-meta{font-size:12px;color:var(--text-2);margin-top:2px;}
+.tx-amount{font-weight:700;font-size:15px;color:var(--text);white-space:nowrap;font-feature-settings:"tnum";}
+.per-person-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+@media(max-width:400px){.per-person-grid{grid-template-columns:1fr;}}
+.pp-card{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm);min-width:0;}
+.pp-avatar-wrap{position:relative;width:48px;height:48px;flex-shrink:0;}
+.pp-avatar,.pp-avatar-img{position:absolute;inset:0;width:48px;height:48px;border-radius:14px;object-fit:cover;}
+.pp-avatar{display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;}
+.pp-avatar-img{z-index:1;border:2px solid var(--border);}
+.pp-info{min-width:0;}
+.pp-name{font-size:13px;font-weight:600;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pp-paid{font-size:19px;font-weight:800;color:var(--text);line-height:1.2;font-feature-settings:"tnum";}
+.pp-part{font-size:11px;color:var(--text-3);margin-top:2px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-2);}
+
+/* FILTERS */
+.filters-bar{background:var(--bg-card);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.search-wrap{position:relative;margin-bottom:10px;}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-3);pointer-events:none;}
+.search-input{width:100%;padding:11px 13px 11px 38px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--bg);color:var(--text);}
+.search-input:focus{outline:none;border-color:var(--accent);}
+.quick-filters-row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:10px;scrollbar-width:none;}
+.quick-filters-row::-webkit-scrollbar{display:none;}
+.quick-pill{flex-shrink:0;padding:6px 14px;border-radius:999px;border:1.5px solid var(--border);background:white;font-size:13px;font-weight:600;cursor:pointer;color:var(--text-2);white-space:nowrap;transition:all .15s;}
+.quick-pill.active{background:var(--accent);border-color:var(--accent);color:white;}
+.btn-toggle-filters{font-size:12px;font-weight:700;color:var(--text-2);background:none;border:none;cursor:pointer;padding:4px 0;text-transform:uppercase;letter-spacing:.04em;}
+.adv-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:700;color:#475569;}
+.form-control{padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:white;color:var(--text);width:100%;}
+.form-control:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.12);}
+.table-header-row{margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:14px;}
+.data-table th{text-align:left;padding:10px;font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--border);}
+.data-table td{padding:12px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.data-table tbody tr:hover{background:#f8fafc;}
+.data-table .valor{font-weight:700;color:#1e2937;text-align:right;font-feature-settings:"tnum";}
+.data-table .pago-eu{color:#6366f1;font-weight:600;}
+.data-table .pago-ele{color:#ec4899;font-weight:600;}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;}
+.badge-shared{background:#ecfdf5;color:#10b981;}
+.badge-personal{background:#fef3c7;color:#b45309;}
+.actions{display:flex;gap:4px;justify-content:flex-end;}
+.action-btn{background:none;border:1px solid #e2e8f0;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:14px;transition:.15s;}
+.action-btn:hover{background:#f8fafc;}
+.action-btn.delete:hover{background:#fef2f2;border-color:#fecaca;}
+.data-row-personal{opacity:0.9;}
+
+/* EXPENSE CARDS mobile */
+.expense-cards{display:flex;flex-direction:column;gap:10px;}
+.expense-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm);}
+.expense-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.expense-card .date{font-size:12px;color:var(--text-2);font-weight:500;}
+.expense-card .valor{font-size:19px;font-weight:800;color:#0f172a;line-height:1;text-align:right;}
+.expense-card .descricao{font-weight:700;font-size:15px;line-height:1.3;margin-bottom:6px;}
+.expense-card .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:8px;}
+.expense-card .meta .tag{background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-weight:600;}
+.expense-card .meta .tag.pago{background:#ede9fe;color:#6366f1;}
+.expense-card .meta .tag.pago.ele{background:#fce7f3;color:#ec4899;}
+.expense-card .card-actions{display:flex;gap:8px;border-top:1px solid #f1f5f9;padding-top:10px;margin-top:4px;}
+.expense-card .card-actions button{flex:1;padding:9px 0;border:1px solid #e2e8f0;background:#fff;border-radius:8px;font-size:14px;font-weight:600;min-height:40px;cursor:pointer;}
+.expense-card .card-actions button.delete{border-color:#fecaca;color:#ef4444;}
+
+/* CHARTS */
+.relatorio-stats-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.stat-chip{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--text);flex:1;min-width:120px;box-shadow:var(--shadow-sm);}
+.stat-chip span{display:block;font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.charts-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+@media(min-width:900px){.charts-grid{grid-template-columns:1fr 1fr;}.chart-card.full{grid-column:1/-1;}}
+.chart-card{background:var(--bg-card);border-radius:var(--radius);padding:20px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.chart-card h3{font-size:12px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;}
+.chart-container{height:240px;position:relative;}
+
+/* USERS VIEW */
+.users-view-wrap{max-width:560px;}
+.section-card{background:var(--bg-card);border-radius:var(--radius);padding:20px;margin-bottom:16px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.section-card h3{font-size:15px;font-weight:700;margin-bottom:14px;}
+.user-active-wrap{display:flex;align-items:center;gap:12px;}
+.user-avatar-lg{width:48px;height:48px;border-radius:14px;background:var(--accent);color:white;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.user-active-name{font-weight:700;font-size:16px;}
+.user-active-sub{font-size:12px;color:var(--text-2);}
+.user-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:white;flex-wrap:wrap;}
+.user-card.user-card-active{border-color:var(--accent);background:#eef2ff;}
+.user-card-avatar{width:42px;height:42px;border-radius:12px;color:white;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.user-card-info{flex:1;min-width:0;}
+.user-card-name{font-weight:700;font-size:14px;}
+.user-card-sub{font-size:12px;color:var(--text-2);margin-top:2px;}
+.user-card-btns{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;}
+.ubtn{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:white;color:var(--text-2);}
+.ubtn-primary{background:var(--accent);color:white;border-color:var(--accent);}
+.ubtn-danger{color:var(--danger);border-color:#fecaca;}
+.user-form-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;}
+@media(max-width:480px){.user-form-grid{grid-template-columns:1fr;}}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-nav-h);background:white;border-top:1px solid var(--border);z-index:100;}
+@media(max-width:768px){.bottom-nav{display:flex;}}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;color:var(--text-3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:6px 0;-webkit-tap-highlight-color:transparent;transition:color .15s;}
+.bottom-nav-item.active{color:var(--accent);}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--bottom-nav-h) + 14px);right:18px;z-index:150;width:54px;height:54px;border-radius:50%;background:var(--accent);color:white;border:none;box-shadow:0 8px 20px rgba(99,102,241,0.4);font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.2s;-webkit-tap-highlight-color:transparent;}
+.fab:active{transform:scale(0.9);}
+@media(min-width:769px){.fab{display:none;}}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(2px);display:none;align-items:flex-end;justify-content:center;z-index:200;padding:0;}
+.modal-backdrop.active{display:flex;}
+@media(min-width:640px){.modal-backdrop{align-items:center;padding:20px;}}
+.modal{background:white;width:100%;max-width:480px;border-radius:24px 24px 0 0;max-height:92dvh;overflow-y:auto;}
+@media(min-width:640px){.modal{border-radius:var(--radius);}}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h2{font-size:19px;font-weight:700;}
+.modal-body{padding:24px;}
+.modal-footer{padding:16px 24px;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;}
+.modal .btn-secondary{background:#f8fafc;color:var(--text);border:1px solid var(--border);}
+.modal .btn-secondary:hover{background:#eef2ff;border-color:#c7d2fe;}
+@media(max-width:640px){.modal-body{padding:18px 16px;}.modal-header,.modal-footer{padding-left:16px;padding-right:16px;}}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end;}
+.form-group input,.form-group select{padding:11px 13px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:#fff;color:var(--text);width:100%;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,0.1);}
+.segmented{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;gap:2px;}
+.segmented button{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--text-2);transition:all .15s;}
+.segmented button.active{background:white;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.money{font-feature-settings:"tnum";}
+</style>
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="auth-screen" class="auth-screen" aria-hidden="true">
+  <div class="auth-card">
+    <div class="auth-card-inner">
+      <!-- Brand -->
+      <div class="auth-hero-logo">
+        <span class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+        <span><b>Despesas</b> a Dois</span>
+      </div>
+
+      <!-- Headline -->
+      <div class="auth-headline">
+        <h1>Bem-vindo de volta!</h1>
+        <p>Continue no controle dos gastos do casal — saldo, relatórios e tudo sincronizado entre vocês.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="auth-form" class="auth-form">
+        <div id="auth-message" class="auth-message"></div>
+        <div class="auth-field">
+          <input id="auth-couple-code" type="text" autocomplete="off" placeholder="Código do Casal (ex: casal2026)">
+          <span class="auth-field-hint">Obrigatório para convidados. O mesmo código conecta vocês dois.</span>
+        </div>
+        <div class="auth-actions">
+          <button id="auth-google-btn" type="submit" class="btn google-signin-btn">
+            <span class="google-mark"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg></span>
+            Entrar com Google
+          </button>
+        </div>
+        <div class="auth-muted">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>Master Admin (<strong>lucianomjf14@gmail.com</strong>) entra sem código.</span>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="app-sidebar" id="app-sidebar">
+  <div class="sidebar-account-header">
+    <button id="firebase-session-pill" class="sidebar-app-trigger beautiful-shadow" onclick="showAccountActions()" title="Conta">
+      <svg class="sidebar-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Despesas</span>
+      <svg class="sidebar-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="firebase-account-avatar-wrap" class="account-avatar-wrap"></div>
+  </div>
+  <div id="firebase-account-menu" class="account-menu beautiful-shadow" hidden></div>
+  <div class="sidebar-compose-area">
+    <button class="sidebar-compose-btn beautiful-shadow" onclick="openAddModal()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      Adicionar Despesa
+    </button>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="sidebar-nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="sidebar-nav-item" data-view="lancamentos" onclick="navigateTo('lancamentos')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+      Lançamentos
+    </button>
+    <button class="sidebar-nav-item" data-view="relatorios" onclick="navigateTo('relatorios')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+      Relatórios
+    </button>
+    <hr class="sidebar-sep">
+    <div class="sidebar-section-label">Configurações</div>
+    <button class="sidebar-nav-item" data-view="usuarios" onclick="navigateTo('usuarios')">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Usuários
+    </button>
+    <button class="sidebar-nav-item" onclick="exportCSV()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      Exportar CSV
+    </button>
+    <label class="sidebar-nav-item" style="cursor:pointer;">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+      Importar CSV
+      <input type="file" accept=".csv" style="display:none" onchange="importCSV(event)">
+    </label>
+  </nav>
+  <div class="sidebar-footer">
+    <span id="current-user-pill" class="sidebar-user-pill" onclick="showUserSwitcher()" title="Trocar perfil"></span>
+  </div>
+</aside>
+
+<!-- Sidebar overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMobileSidebar()"></div>
+
+<!-- Main -->
+<main class="app-main">
+  <div class="app-top-bar">
+    <button class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileSidebar()" aria-label="Menu">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h1 class="page-title" id="page-title">Dashboard</h1>
+    <div class="top-bar-right">
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Novo</button>
+    </div>
+  </div>
+
+  <!-- VIEW: DASHBOARD -->
+  <div id="view-dashboard" class="app-view active">
+    <div class="dash-greeting">
+      <div id="dash-greeting-text" class="greeting-text">Olá!</div>
+      <div id="header-subtitle" class="greeting-sub">Visão do casal</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total (período)</div>
+        <div class="kpi-value money" id="kpi-total">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-count">0 lançamentos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpi-voce-label">Você pagou</div>
+        <div class="kpi-value money" id="kpi-voce-pagou">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-voce-part">Participação: R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="kpi-ele-label">Ele pagou</div>
+        <div class="kpi-value money" id="kpi-ele-pagou">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-ele-part">Participação: R$ 0,00</div>
+      </div>
+      <div class="kpi-card kpi-balance-card" id="kpi-balance-card">
+        <div class="kpi-label">Saldo</div>
+        <div class="kpi-value money" id="kpi-balance-val">R$ 0,00</div>
+        <div class="kpi-balance" id="kpi-balance-text">Sem pendências</div>
+      </div>
+    </div>
+    <div class="section-header">
+      <span class="section-title">Gastos por pessoa</span>
+    </div>
+    <div class="per-person-grid" id="per-person-list"></div>
+    <div class="section-header">
+      <span class="section-title">Últimas transações</span>
+      <button class="btn-link" onclick="navigateTo('lancamentos')">Ver tudo →</button>
+    </div>
+    <div id="recent-tx-list"></div>
+  </div>
+
+  <!-- VIEW: LANÇAMENTOS -->
+  <div id="view-lancamentos" class="app-view">
+    <div class="filters-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" id="filter-search" type="text" placeholder="Buscar lançamento..." oninput="applyFilters()">
+      </div>
+      <div class="quick-filters-row">
+        <button class="quick-pill active" data-period="all" onclick="setQuickPeriod('all')">Todos</button>
+        <button class="quick-pill" data-period="this-month" onclick="setQuickPeriod('this-month')">Este mês</button>
+        <button class="quick-pill" data-period="last-month" onclick="setQuickPeriod('last-month')">Mês anterior</button>
+        <button class="quick-pill" data-period="last-3" onclick="setQuickPeriod('last-3')">3 meses</button>
+      </div>
+      <button id="toggle-filters-btn" class="btn-toggle-filters" onclick="toggleAdvancedFilters()">▼ Filtros</button>
+      <div id="advanced-filters" hidden>
+        <div class="adv-filter-grid">
+          <div class="form-group"><label>Categoria</label><select class="form-control" id="filter-categoria" onchange="applyFilters()"><option value="">Todas</option></select></div>
+          <div class="form-group"><label>Pago por</label><select class="form-control" id="filter-pago" onchange="applyFilters()"><option value="">Todos</option><option value="eu">Você</option><option value="ele">Ele</option></select></div>
+          <div class="form-group"><label>Tipo</label><select class="form-control" id="filter-tipo" onchange="applyFilters()"><option value="">Todos</option><option value="50-50">Compartilhado</option><option value="100">Pessoal</option></select></div>
+          <div class="form-group"><label>Data início</label><input class="form-control" type="date" id="filter-data-inicio" onchange="applyFilters()"></div>
+          <div class="form-group"><label>Data fim</label><input class="form-control" type="date" id="filter-data-fim" onchange="applyFilters()"></div>
+          <div class="form-group" style="align-self:end"><button class="btn btn-secondary btn-sm" onclick="clearFilters()" style="width:100%">Limpar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-header-row"><span class="section-title" id="table-count">0 registros</span></div>
+    <div id="table-container"></div>
+  </div>
+
+  <!-- VIEW: RELATÓRIOS -->
+  <div id="view-relatorios" class="app-view">
+    <div class="relatorio-stats-row">
+      <div class="stat-chip" id="stat-total"><span>Total</span>R$ 0,00</div>
+      <div class="stat-chip" id="stat-voce"><span>Você</span>R$ 0,00</div>
+      <div class="stat-chip" id="stat-ele"><span>Outro</span>R$ 0,00</div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card full"><h3>Evolução Mensal</h3><div class="chart-container"><canvas id="chart-mensal"></canvas></div></div>
+      <div class="chart-card"><h3>Por Categoria</h3><div class="chart-container"><canvas id="chart-categoria"></canvas></div></div>
+      <div class="chart-card"><h3>Responsabilidade</h3><div class="chart-container"><canvas id="chart-responsabilidade"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- VIEW: USUÁRIOS -->
+  <div id="view-usuarios" class="app-view">
+    <div class="users-view-wrap">
+      <div class="section-card">
+        <h3>Perfil atual</h3>
+        <div id="users-current-card"></div>
+      </div>
+      <div class="section-card">
+        <h3>Perfis cadastrados</h3>
+        <div id="users-view-list"></div>
+      </div>
+      <div class="section-card">
+        <h3>Adicionar perfil</h3>
+        <div id="user-manager-intro" style="display:none;margin-bottom:12px;padding:10px;background:#fefce8;border:1px solid #fde047;border-radius:8px;font-size:13px"><strong>Bem-vindo!</strong> Cadastre pelo menos dois perfis para começar.</div>
+        <div class="user-form-grid">
+          <div class="form-group"><label>Nome</label><input class="form-control" type="text" id="new-user-name" placeholder="Ex: Luciana"></div>
+          <div class="form-group"><label>PIN (opcional)</label><input class="form-control" type="text" id="new-user-pin" placeholder="Ex: 1234"></div>
+          <button class="btn btn-primary" onclick="addNewUserFromForm()">Cadastrar</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-2);margin-top:8px">PIN usado apenas para trocar de perfil neste dispositivo.</p>
+      </div>
+      <div class="section-card">
+        <h3>Dados</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📤 Exportar CSV</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer">📥 Importar CSV<input type="file" accept=".csv" style="display:none" onchange="importCSV(event)"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FAB -->
+<button class="fab" onclick="openAddModal()" aria-label="Adicionar despesa">+</button>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="bottom-nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="bottom-nav-item" data-view="lancamentos" onclick="navigateTo('lancamentos')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    <span>Gastos</span>
+  </button>
+  <button class="bottom-nav-item" data-view="relatorios" onclick="navigateTo('relatorios')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+    <span>Relatórios</span>
+  </button>
+  <button class="bottom-nav-item" data-view="usuarios" onclick="navigateTo('usuarios')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Usuários</span>
+  </button>
+</nav>
+
+<!-- Add/Edit Modal -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target.id==='modal-backdrop')closeModal()">
+  <div class="modal" onclick="event.stopImmediatePropagation()">
+    <div class="modal-header">
+      <h2 id="modal-title">Adicionar Despesa</h2>
+      <button onclick="closeModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#64748b">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:span 2">
+          <label>Descrição *</label>
+          <input type="text" id="form-descricao" placeholder="Ex: Jantar no restaurante" required>
+        </div>
+        <div class="form-group">
+          <label>Data *</label>
+          <input type="date" id="form-data" required>
+        </div>
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="form-valor" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="form-categoria">
+            <option>Alimentação</option><option>Supermercado</option><option>Transporte</option>
+            <option>Uber / Táxi</option><option>Moradia</option><option>Contas</option>
+            <option>Lazer</option><option>Jantar fora</option><option>Viagem</option>
+            <option>Saúde</option><option>Compras</option><option>Presentes</option><option>Outros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Outra categoria</label>
+          <input type="text" id="form-outra-categoria" placeholder="Opcional">
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Pago por</label>
+          <div class="segmented" id="form-pago-segment">
+            <button type="button" data-value="eu" onclick="selectSegment(this,'form-pago')">Você</button>
+            <button type="button" data-value="ele" onclick="selectSegment(this,'form-pago')">Ele</button>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Divisão</label>
+          <div class="segmented" id="form-divisao-segment">
+            <button type="button" data-value="50-50" onclick="selectSegment(this,'form-divisao')" class="active">Dividir 50/50</button>
+            <button type="button" data-value="100-eu" onclick="selectSegment(this,'form-divisao')">100% seu</button>
+            <button type="button" data-value="100-ele" onclick="selectSegment(this,'form-divisao')">100% dele</button>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px">50/50 = despesa compartilhada. 100% = despesa pessoal.</div>
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>Visibilidade</label>
+          <div class="segmented" id="form-visibility-segment">
+            <button type="button" data-value="shared" onclick="selectSegment(this,'form-visibility')" class="active">Visível para ambos</button>
+            <button type="button" data-value="private" onclick="selectSegment(this,'form-visibility')">Somente para mim</button>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px">Despesas privadas são visíveis apenas para quem registrou.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modal-save-btn" onclick="saveExpense()">Salvar Despesa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Login modal -->
+<div class="modal-backdrop" id="login-backdrop">
+  <div class="modal" style="max-width:380px" onclick="event.stopImmediatePropagation()">
+    <div class="modal-header"><h2>Acesso</h2></div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;font-size:14px;color:#475569">Selecione o usuário para visualizar e registrar despesas.</p>
+      <div id="login-user-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="showUserManagerFromLogin()">Gerenciar usuários</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== CONFIG =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyA6y72fvdcf3-C_w7uzYE-AmsqsAfhr_QQ",
+  authDomain: "despesas-casal-49537.firebaseapp.com",
+  projectId: "despesas-casal-49537",
+  storageBucket: "despesas-casal-49537.firebasestorage.app",
+  messagingSenderId: "1084825689833",
+  appId: "1:1084825689833:web:67dec2db3e41fb38555a78"
+};
+const MASTER_ADMIN_EMAIL = 'lucianomjf14@gmail.com';
+const MASTER_COUPLE_ID = 'master-admin';
+
+let firebaseApp = null, firebaseAuth = null, firebaseDb = null;
+let expenses = [], filteredExpenses = [], charts = {}, editingId = null;
+let users = [], currentUser = null;
+let currentCoupleId = null, currentFirebaseUser = null;
+let expensesUnsubscribe = null;
+let currentQuickPeriod = 'all';
+let currentView = 'dashboard';
+const CATEGORIAS = ['Alimentação','Supermercado','Transporte','Uber / Táxi','Moradia','Contas','Lazer','Jantar fora','Viagem','Saúde','Compras','Presentes','Outros'];
+
+// ===================== FIREBASE =====================
+function initFirebase() {
+  try {
+    if (!firebaseConfig || firebaseConfig.apiKey === "SUA_API_KEY_AQUI") { console.warn("Firebase não configurado."); return false; }
+    firebaseApp = firebase.initializeApp(firebaseConfig);
+    firebaseAuth = firebase.auth();
+    firebaseDb = firebase.firestore();
+    firebaseAuth.onAuthStateChanged((user) => {
+      currentFirebaseUser = user;
+      applyCoupleIdForAuthenticatedUser();
+      updateAuthUI();
+      if (user) {
+        setAuthScreenVisible(false);
+        loadCoupleData();
+      } else {
+        if (expensesUnsubscribe) { expensesUnsubscribe(); expensesUnsubscribe = null; }
+        expenses = []; users = []; currentUser = null;
+        currentCoupleId = localStorage.getItem('gastosCasal_coupleId') || null;
+        filteredExpenses = [];
+        renderAll();
+        updateCurrentUserPill();
+        setAuthScreenVisible(true);
+      }
+    });
+    return true;
+  } catch(e) { console.error("Erro Firebase:", e); return false; }
+}
+
+function isMasterAdmin(user = currentFirebaseUser) {
+  return !!(user && user.email && user.email.toLowerCase() === MASTER_ADMIN_EMAIL);
+}
+
+function applyCoupleIdForAuthenticatedUser() {
+  if (isMasterAdmin()) { currentCoupleId = MASTER_COUPLE_ID; localStorage.setItem('gastosCasal_coupleId', MASTER_COUPLE_ID); return currentCoupleId; }
+  currentCoupleId = localStorage.getItem('gastosCasal_coupleId') || null;
+  return currentCoupleId;
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function getUserInitials(user = currentFirebaseUser) {
+  const source = user?.displayName || user?.email || 'Usuário';
+  const parts = source.replace(/@.*/,'').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0]+parts[1][0]).toUpperCase();
+  return (parts[0]||'U').slice(0,2).toUpperCase();
+}
+
+function renderAccountAvatar(user = currentFirebaseUser) {
+  const avatarWrap = document.getElementById('firebase-account-avatar-wrap');
+  if (!avatarWrap) return;
+  const initials = escapeHtml(getUserInitials(user));
+  if (!user) { avatarWrap.innerHTML = `<div class="account-avatar-fallback beautiful-shadow">?</div>`; return; }
+  const photoURL = user.photoURL ? escapeHtml(user.photoURL) : '';
+  avatarWrap.innerHTML = `<div class="account-avatar-fallback beautiful-shadow">${initials}</div>${photoURL ? `<img class="account-avatar beautiful-shadow" src="${photoURL}" alt="Foto" onerror="this.style.display='none'">` : ''}<div class="account-online-dot"></div>`;
+}
+
+function renderAccountMenu(user = currentFirebaseUser) {
+  const menu = document.getElementById('firebase-account-menu');
+  if (!menu) return;
+  if (!user) {
+    menu.innerHTML = `<button class="account-menu-action" onclick="showFirebaseAuthModal()"><svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect height="16" rx="2" width="20" x="2" y="4"/></svg>Entrar com Google</button>`;
+    return;
+  }
+  const name = escapeHtml(user.displayName || user.email || 'Conta Google');
+  const email = escapeHtml(user.email || '');
+  const role = isMasterAdmin(user) ? 'Master Admin' : 'Online';
+  menu.innerHTML = `<div class="account-menu-user"><p class="account-menu-name">${name}</p><p class="account-menu-email">${email}</p><div class="account-menu-status"><span class="account-menu-status-dot"></span><span>${escapeHtml(role)}</span></div></div><button class="account-menu-action"><svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect height="16" rx="2" width="20" x="2" y="4"/></svg><span>${email}</span><svg class="account-icon" style="margin-left:auto;color:#34d399" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button><button class="account-menu-action danger" onclick="logoutFirebaseUser()"><svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Sair</button>`;
+}
+
+function updateAuthUI() {
+  const sessionPill = document.getElementById('firebase-session-pill');
+  if (!sessionPill) return;
+  const menu = document.getElementById('firebase-account-menu');
+  if (!firebaseAuth) {
+    sessionPill.innerHTML = `<svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect height="16" rx="2" width="20" x="2" y="4"/></svg><span>Modo local</span>`;
+    sessionPill.onclick = () => alert('Configure o firebaseConfig para ativar login e sincronização.');
+    renderAccountAvatar(null); renderAccountMenu(null);
+    if (menu) menu.hidden = true;
+    return;
+  }
+  if (currentFirebaseUser) {
+    const name = currentFirebaseUser.displayName || currentFirebaseUser.email || 'Conta Google';
+    sessionPill.innerHTML = `<svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect height="16" rx="2" width="20" x="2" y="4"/></svg><span>${escapeHtml(name)}</span><svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+    sessionPill.onclick = () => showAccountActions();
+    renderAccountAvatar(currentFirebaseUser); renderAccountMenu(currentFirebaseUser);
+  } else {
+    sessionPill.innerHTML = `<svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect height="16" rx="2" width="20" x="2" y="4"/></svg><span>Entrar</span><svg class="account-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+    sessionPill.onclick = () => showFirebaseAuthModal();
+    renderAccountAvatar(null); renderAccountMenu(null);
+    if (menu) menu.hidden = true;
+  }
+}
+
+function setAuthScreenVisible(visible, message='', type='info') {
+  const screen = document.getElementById('auth-screen');
+  const coupleInput = document.getElementById('auth-couple-code');
+  if (!screen) return;
+  if (coupleInput && !coupleInput.value) coupleInput.value = localStorage.getItem('gastosCasal_coupleId') || '';
+  screen.classList.toggle('active', visible);
+  screen.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  if (visible && location.protocol === 'file:') { message = 'Login com Google não funciona abrindo o HTML direto. Use http://localhost:5500/ ou publique no GitHub Pages.'; type = 'error'; }
+  setAuthMessage(message, type);
+  if (visible) setTimeout(() => { const ci = document.getElementById('auth-couple-code'); if (ci) ci.focus(); }, 50);
+}
+
+function setAuthMessage(message='', type='info') {
+  const el = document.getElementById('auth-message');
+  if (!el) return;
+  el.textContent = message;
+  el.className = `auth-message ${message ? 'active '+type : ''}`;
+}
+
+const GOOGLE_MARK_SVG = '<span class="google-mark"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg></span>';
+
+function setAuthLoading(isLoading, label='Abrindo Google...') {
+  const btn = document.getElementById('auth-google-btn');
+  if (btn) { btn.disabled = isLoading; btn.innerHTML = isLoading ? label : GOOGLE_MARK_SVG + 'Entrar com Google'; }
+}
+
+function captureAuthCoupleCode() {
+  const cc = (document.getElementById('auth-couple-code')?.value || '').trim().toLowerCase();
+  if (cc) { localStorage.setItem('gastosCasal_coupleId', cc); currentCoupleId = cc; }
+  return cc;
+}
+
+async function signInWithGoogleFromAuthScreen() {
+  if (!firebaseAuth) { setAuthMessage('Firebase ainda não foi configurado neste arquivo.', 'error'); return; }
+  captureAuthCoupleCode();
+  try {
+    setAuthLoading(true, 'Abrindo Google...');
+    setAuthMessage('Escolha sua conta Google para continuar.', 'info');
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await firebaseAuth.signInWithPopup(provider);
+  } catch(err) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+      setAuthMessage('Popup bloqueado. Redirecionando para o Google...', 'info');
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await firebaseAuth.signInWithRedirect(provider);
+      return;
+    }
+    setAuthMessage('Erro ao entrar com Google: ' + translateAuthError(err), 'error');
+  } finally { setAuthLoading(false); }
+}
+
+function translateAuthError(err) {
+  const code = err && err.code ? err.code : '';
+  const messages = {
+    'auth/popup-closed-by-user': 'a janela do Google foi fechada antes de concluir.',
+    'auth/popup-blocked': 'o navegador bloqueou a janela de login.',
+    'auth/cancelled-popup-request': 'uma tentativa de login anterior foi cancelada.',
+    'auth/unauthorized-domain': 'este domínio não está autorizado no Firebase Authentication.',
+    'auth/operation-not-allowed': 'o provedor Google ainda não está ativado no Firebase.',
+    'auth/operation-not-supported-in-this-environment': 'login com Google precisa rodar em http:// ou https://.',
+    'auth/network-request-failed': 'falha de conexão. Verifique a internet.',
+  };
+  return messages[code] || (err && err.message ? err.message : 'não foi possível completar a autenticação.');
+}
+
+function setupFirebaseAuthForm() {
+  const form = document.getElementById('auth-form');
+  if (!form || form.dataset.ready === 'true') return;
+  form.dataset.ready = 'true';
+  form.addEventListener('submit', (e) => { e.preventDefault(); signInWithGoogleFromAuthScreen(); });
+}
+
+function closeAccountMenu() { const m = document.getElementById('firebase-account-menu'); if (m) m.hidden = true; }
+function toggleAccountMenu() { const m = document.getElementById('firebase-account-menu'); if (!m) return; m.hidden = !m.hidden; }
+
+function setupFirebaseAccountMenu() {
+  if (document.body.dataset.accountMenuReady === 'true') return;
+  document.body.dataset.accountMenuReady = 'true';
+  document.addEventListener('click', (event) => {
+    const sidebar = document.getElementById('app-sidebar');
+    if (!sidebar || sidebar.contains(event.target)) return;
+    closeAccountMenu();
+  });
+}
+
+function showAccountActions() {
+  if (!firebaseAuth || !currentFirebaseUser) { showFirebaseAuthModal(); return; }
+  toggleAccountMenu();
+}
+
+async function logoutFirebaseUser() { closeAccountMenu(); if (firebaseAuth) await firebaseAuth.signOut(); }
+function showLogoutConfirm() { showAccountActions(); }
+function showFirebaseAuthModal() { setAuthScreenVisible(true); }
+function closeFirebaseAuthModal() { if (currentFirebaseUser) setAuthScreenVisible(false); }
+
+// ===================== LOCAL DATA =====================
+function loadLocalProfiles() {
+  const savedUsers = localStorage.getItem('gastosCasal_users');
+  if (savedUsers) users = JSON.parse(savedUsers);
+  const savedCurrent = localStorage.getItem('gastosCasal_currentUserId');
+  if (savedCurrent && users.length) currentUser = users.find(u => u.id === savedCurrent) || null;
+}
+
+function saveUsers() { localStorage.setItem('gastosCasal_users', JSON.stringify(users)); }
+function saveCurrentUser() {
+  if (currentUser) localStorage.setItem('gastosCasal_currentUserId', currentUser.id);
+  else localStorage.removeItem('gastosCasal_currentUserId');
+}
+
+async function loadCoupleData() {
+  loadLocalProfiles();
+  applyCoupleIdForAuthenticatedUser();
+  if (!firebaseDb || !currentFirebaseUser) {
+    const saved = localStorage.getItem('gastosCasal_expenses');
+    expenses = saved ? JSON.parse(saved) : [];
+    filteredExpenses = getVisibleExpenses();
+    renderAll();
+    return;
+  }
+  if (!currentCoupleId) {
+    currentCoupleId = localStorage.getItem('gastosCasal_coupleId');
+    if (!currentCoupleId) {
+      const choice = prompt("Para sincronizar, informe o Código do Casal (ex: casal2026):");
+      if (!choice || !choice.trim()) { alert("Código do Casal é obrigatório."); await firebaseAuth.signOut(); return; }
+      currentCoupleId = choice.trim().toLowerCase();
+      localStorage.setItem('gastosCasal_coupleId', currentCoupleId);
+      updateAuthUI();
+    }
+  }
+  updateAuthUI();
+  if (expensesUnsubscribe) expensesUnsubscribe();
+  const expensesRef = firebaseDb.collection('expenses');
+  expensesUnsubscribe = expensesRef.where('coupleId','==',currentCoupleId).onSnapshot((snapshot) => {
+    expenses = [];
+    snapshot.forEach(doc => expenses.push({ firebaseId: doc.id, ...doc.data() }));
+    if (users.length === 0 && currentFirebaseUser) {
+      users = [{ id:'p1', name: currentFirebaseUser.displayName || 'Você', pin: null }, { id:'p2', name:'Parceiro(a)', pin: null }];
+      saveUsers();
+    }
+    if (!currentUser && users.length > 0) { currentUser = users[0]; saveCurrentUser(); }
+    filteredExpenses = getVisibleExpenses();
+    filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || (b.firebaseId > a.firebaseId ? 1 : -1));
+    renderAll();
+    updateCurrentUserPill();
+  }, (error) => { console.error("Erro Firestore:", error); });
+}
+
+async function saveData(expenseToSave = null) {
+  localStorage.setItem('gastosCasal_expenses', JSON.stringify(expenses));
+  if (!firebaseDb || !currentCoupleId) return;
+  if (expenseToSave) {
+    const data = { ...expenseToSave, coupleId: currentCoupleId, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    const docId = expenseToSave.firebaseId || 'exp_' + Date.now();
+    await firebaseDb.collection('expenses').doc(docId).set(data);
+  }
+}
+
+async function deleteExpenseFromCloud(idOrFirebaseId) {
+  localStorage.setItem('gastosCasal_expenses', JSON.stringify(expenses));
+  if (!firebaseDb) return;
+  let docId = idOrFirebaseId;
+  const exp = expenses.find(e => e.id == idOrFirebaseId || e.firebaseId == idOrFirebaseId);
+  if (exp && exp.firebaseId) docId = exp.firebaseId;
+  await firebaseDb.collection('expenses').doc(docId).delete();
+}
+
+function updateCurrentUserPill() {
+  const pill = document.getElementById('current-user-pill');
+  if (!pill) return;
+  if (currentUser) { pill.textContent = `Perfil: ${currentUser.name}`; pill.onclick = () => showUserSwitcher(); }
+  else { pill.textContent = 'Selecionar perfil'; pill.onclick = () => showLogin(); }
+}
+
+// ===================== HELPERS =====================
+function getVisibleExpenses() {
+  if (!currentUser) return [];
+  return expenses.filter(exp => { if (!exp.visibility || exp.visibility === 'shared') return true; return exp.createdBy === currentUser.id; });
+}
+
+function calcularParticipacao(exp) {
+  const v = parseFloat(exp.valor) || 0;
+  if (exp.divisao === '50-50') return { eu: v/2, ele: v/2 };
+  if (exp.divisao === '100-eu') return { eu: v, ele: 0 };
+  if (exp.divisao === '100-ele') return { eu: 0, ele: v };
+  return { eu: v/2, ele: v/2 };
+}
+
+function calcularSaldo(expensesList) {
+  const sharedList = expensesList.filter(e => !e.visibility || e.visibility === 'shared');
+  let saldo=0, totalPagoEu=0, totalPagoEle=0, minhaParticipacaoTotal=0, deleParticipacaoTotal=0;
+  sharedList.forEach(exp => {
+    const p = calcularParticipacao(exp);
+    minhaParticipacaoTotal += p.eu; deleParticipacaoTotal += p.ele;
+    if (exp.pagoPor === 'eu') { totalPagoEu += parseFloat(exp.valor)||0; if (exp.divisao==='50-50') saldo += p.ele; }
+    else { totalPagoEle += parseFloat(exp.valor)||0; if (exp.divisao==='50-50') saldo -= p.eu; }
+  });
+  return { saldo, totalPagoEu, totalPagoEle, minhaParticipacaoTotal, deleParticipacaoTotal };
+}
+
+function formatMoney(v) { return 'R$ ' + (v||0).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function formatDateBR(isoDate) { const d = new Date(isoDate+'T00:00:00'); return d.toLocaleDateString('pt-BR'); }
+function getOtherUserName() { if (!currentUser || users.length < 2) return 'o outro'; const other = users.find(u => u.id !== currentUser.id); return other ? other.name : 'o outro'; }
+
+// ===================== NAVIGATION =====================
+function navigateTo(view) {
+  currentView = view;
+  document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + view);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+  const titles = { dashboard:'Dashboard', lancamentos:'Lançamentos', relatorios:'Relatórios', usuarios:'Usuários' };
+  const t = document.getElementById('page-title');
+  if (t) t.textContent = titles[view] || view;
+  if (view === 'relatorios') setTimeout(() => renderCharts(), 50);
+  if (view === 'usuarios') renderUsersView();
+  if (view === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderRecentTransactions(); }
+  document.getElementById('app-sidebar')?.classList.remove('open');
+  document.getElementById('sidebar-overlay')?.classList.remove('visible');
+}
+
+function toggleMobileSidebar() {
+  document.getElementById('app-sidebar')?.classList.toggle('open');
+  document.getElementById('sidebar-overlay')?.classList.toggle('visible');
+}
+
+function toggleAdvancedFilters() {
+  const el = document.getElementById('advanced-filters');
+  if (!el) return;
+  el.hidden = !el.hidden;
+  const btn = document.getElementById('toggle-filters-btn');
+  if (btn) btn.textContent = el.hidden ? '▼ Filtros' : '▲ Fechar';
+}
+
+function updateDashboardGreeting() {
+  const h = new Date().getHours();
+  const greeting = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const name = currentUser ? `, ${currentUser.name}` : '';
+  const el = document.getElementById('dash-greeting-text');
+  if (el) el.textContent = greeting + name + '!';
+}
+
+function getUserInitialsByName(name) {
+  const p = (name||'U').trim().split(/\s+/).filter(Boolean);
+  return p.length >= 2 ? (p[0][0]+p[1][0]).toUpperCase() : (p[0]||'U').slice(0,2).toUpperCase();
+}
+
+function renderRecentTransactions() {
+  const container = document.getElementById('recent-tx-list');
+  if (!container) return;
+  const list = (filteredExpenses.length ? filteredExpenses : getVisibleExpenses()).slice(0,5);
+  const catColors = {'Alimentação':'#10b981','Supermercado':'#10b981','Transporte':'#6366f1','Uber / Táxi':'#6366f1','Moradia':'#f59e0b','Contas':'#f59e0b','Lazer':'#ec4899','Jantar fora':'#ec4899','Saúde':'#0ea5e9','Compras':'#8b5cf6','Viagem':'#14b8a6','Presentes':'#f43f5e','Outros':'#94a3b8'};
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-state"><span style="font-size:36px">💸</span><p style="margin-top:8px">Nenhum lançamento ainda</p></div>';
+    return;
+  }
+  container.innerHTML = list.map(exp => {
+    const color = catColors[exp.categoria] || '#94a3b8';
+    const pago = exp.pagoPor === 'eu' ? (currentUser?.name || 'Você') : getOtherUserName();
+    return `<div class="tx-row" onclick="editExpense(${exp.id})" style="cursor:pointer">
+      <span class="tx-dot" style="background:${color}"></span>
+      <div class="tx-info">
+        <div class="tx-desc">${escapeHtml(exp.descricao)}</div>
+        <div class="tx-meta">${escapeHtml(exp.categoria)} · ${escapeHtml(pago)} · ${formatDateBR(exp.data)}</div>
+      </div>
+      <div class="tx-amount">${formatMoney(exp.valor)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderPerPersonSpending() {
+  const container = document.getElementById('per-person-list');
+  if (!container) return;
+  const list = filteredExpenses.length ? filteredExpenses : getVisibleExpenses();
+  const s = calcularSaldo(list);
+  const myName = currentUser ? currentUser.name : 'Você';
+  const otherName = getOtherUserName();
+  const myPhoto = (currentFirebaseUser && currentFirebaseUser.photoURL) ? currentFirebaseUser.photoURL : '';
+
+  const card = (name, paid, part, photo, color) => {
+    const initials = getUserInitialsByName(name);
+    const img = photo
+      ? `<img class="pp-avatar-img" src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" onerror="this.remove()">`
+      : '';
+    return `<div class="pp-card">
+      <div class="pp-avatar-wrap">
+        <div class="pp-avatar" style="background:${color}">${initials}</div>
+        ${img}
+      </div>
+      <div class="pp-info">
+        <div class="pp-name">${escapeHtml(name)}</div>
+        <div class="pp-paid">${formatMoney(paid)}</div>
+        <div class="pp-part">Participação: ${formatMoney(part)}</div>
+      </div>
+    </div>`;
+  };
+
+  container.innerHTML =
+    card(myName, s.totalPagoEu, s.minhaParticipacaoTotal, myPhoto, '#6366f1') +
+    card(otherName, s.totalPagoEle, s.deleParticipacaoTotal, '', '#ec4899');
+}
+
+function renderUsersView() {
+  const cur = document.getElementById('users-current-card');
+  if (cur) {
+    if (currentUser) {
+      cur.innerHTML = `<div class="user-active-wrap"><div class="user-avatar-lg">${getUserInitialsByName(currentUser.name)}</div><div><div class="user-active-name">${escapeHtml(currentUser.name)}</div><div class="user-active-sub">Perfil ativo</div></div><button class="btn btn-sm btn-secondary" onclick="showLogin()" style="margin-left:auto">Trocar</button></div>`;
+    } else {
+      cur.innerHTML = `<p style="color:var(--text-2)">Nenhum perfil ativo. <button class="btn btn-sm btn-primary" onclick="showLogin()">Selecionar</button></p>`;
+    }
+  }
+  const intro = document.getElementById('user-manager-intro');
+  if (intro) intro.style.display = users.length === 0 ? 'block' : 'none';
+  const listEl = document.getElementById('users-view-list');
+  if (!listEl) return;
+  if (users.length === 0) { listEl.innerHTML = '<p style="color:var(--text-2);padding:8px 0">Nenhum perfil cadastrado ainda.</p>'; return; }
+  const palette = ['#6366f1','#ec4899','#10b981','#f59e0b'];
+  listEl.innerHTML = users.map((u, i) => {
+    const isCur = currentUser && currentUser.id === u.id;
+    return `<div class="user-card ${isCur ? 'user-card-active' : ''}">
+      <div class="user-card-avatar" style="background:${palette[i%4]}">${getUserInitialsByName(u.name)}</div>
+      <div class="user-card-info"><div class="user-card-name">${escapeHtml(u.name)}</div><div class="user-card-sub">${u.pin ? '🔒 PIN ativo' : 'Sem PIN'}${isCur ? ' · <strong>Ativo</strong>' : ''}</div></div>
+      <div class="user-card-btns">
+        ${!isCur ? `<button class="ubtn ubtn-primary" onclick="loginAsUser(${i})">Usar</button>` : ''}
+        <button class="ubtn" onclick="editUserName(${i})">Renomear</button>
+        <button class="ubtn" onclick="setUserPin(${i})">PIN</button>
+        ${users.length > 1 ? `<button class="ubtn ubtn-danger" onclick="deleteUser(${i})">✕</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== FILTERS =====================
+function setQuickPeriod(period) {
+  currentQuickPeriod = period;
+  document.querySelectorAll('.quick-pill').forEach(p => p.classList.toggle('active', p.dataset.period === period));
+  const now = new Date(); const y = now.getFullYear(); const m = now.getMonth();
+  let ini='', fim='';
+  if (period === 'this-month') { ini=`${y}-${String(m+1).padStart(2,'0')}-01`; fim=new Date(y,m+1,0).toISOString().slice(0,10); }
+  else if (period === 'last-month') { const lm=m===0?11:m-1; const ly=m===0?y-1:y; ini=`${ly}-${String(lm+1).padStart(2,'0')}-01`; fim=new Date(ly,lm+1,0).toISOString().slice(0,10); }
+  else if (period === 'last-3') { const three=new Date(now.getFullYear(),now.getMonth()-2,1); ini=three.toISOString().slice(0,10); fim=now.toISOString().slice(0,10); }
+  const dIni = document.getElementById('filter-data-inicio'); if (dIni) dIni.value = ini;
+  const dFim = document.getElementById('filter-data-fim'); if (dFim) dFim.value = fim;
+  applyFilters();
+}
+
+function applyFilters() {
+  const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+  const cat = document.getElementById('filter-categoria')?.value || '';
+  const pago = document.getElementById('filter-pago')?.value || '';
+  const tipo = document.getElementById('filter-tipo')?.value || '';
+  const dIni = document.getElementById('filter-data-inicio')?.value || '';
+  const dFim = document.getElementById('filter-data-fim')?.value || '';
+  const base = getVisibleExpenses();
+  filteredExpenses = base.filter(exp => {
+    if (search && !exp.descricao.toLowerCase().includes(search)) return false;
+    if (cat && exp.categoria !== cat) return false;
+    if (pago && exp.pagoPor !== pago) return false;
+    if (tipo) { if (tipo==='50-50' && exp.divisao!=='50-50') return false; if (tipo==='100' && !exp.divisao.startsWith('100')) return false; }
+    if (dIni && exp.data < dIni) return false;
+    if (dFim && exp.data > dFim) return false;
+    return true;
+  });
+  filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || b.id - a.id);
+  renderAll();
+}
+
+function clearFilters() {
+  const ids = ['filter-search','filter-categoria','filter-pago','filter-tipo','filter-data-inicio','filter-data-fim'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.querySelectorAll('.quick-pill').forEach(p => p.classList.remove('active'));
+  const allP = document.querySelector('.quick-pill[data-period="all"]'); if (allP) allP.classList.add('active');
+  currentQuickPeriod = 'all';
+  filteredExpenses = getVisibleExpenses();
+  filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || b.id - a.id);
+  renderAll();
+}
+
+function populateCategoryFilter() {
+  const sel = document.getElementById('filter-categoria');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Todas</option>';
+  const used = new Set(expenses.map(e => e.categoria));
+  [...used].sort().forEach(c => { const opt = document.createElement('option'); opt.value=c; opt.textContent=c; sel.appendChild(opt); });
+  if (current && [...used].includes(current)) sel.value = current;
+}
+
+// ===================== RENDER =====================
+function renderKPIs() {
+  const list = filteredExpenses.length ? filteredExpenses : getVisibleExpenses();
+  const s = calcularSaldo(list);
+  const total = list.reduce((sum,e) => sum+(parseFloat(e.valor)||0), 0);
+  document.getElementById('kpi-total').textContent = formatMoney(total);
+  document.getElementById('kpi-count').textContent = `${list.length} lançamento${list.length===1?'':'s'}`;
+  const myName = currentUser ? currentUser.name : 'Você';
+  const otherName = getOtherUserName();
+  const kpiVL = document.getElementById('kpi-voce-label'); if (kpiVL) kpiVL.textContent = `${myName} pagou`;
+  const kpiEL = document.getElementById('kpi-ele-label'); if (kpiEL) kpiEL.textContent = `${otherName} pagou`;
+  document.getElementById('kpi-voce-pagou').textContent = formatMoney(s.totalPagoEu);
+  document.getElementById('kpi-voce-part').textContent = `Participação de ${myName}: ${formatMoney(s.minhaParticipacaoTotal)}`;
+  document.getElementById('kpi-ele-pagou').textContent = formatMoney(s.totalPagoEle);
+  document.getElementById('kpi-ele-part').textContent = `Participação de ${otherName}: ${formatMoney(s.deleParticipacaoTotal)}`;
+  const balEl = document.getElementById('kpi-balance-val');
+  const txtEl = document.getElementById('kpi-balance-text');
+  balEl.textContent = formatMoney(Math.abs(s.saldo));
+  if (Math.abs(s.saldo) < 0.01) { txtEl.textContent='Tudo equilibrado'; txtEl.className='kpi-balance'; }
+  else if (s.saldo > 0) { txtEl.textContent=`${otherName} deve para você`; txtEl.className='kpi-balance positive'; }
+  else { txtEl.textContent=`Você deve para ${otherName}`; txtEl.className='kpi-balance negative'; }
+  // stat chips
+  const stTotal = document.getElementById('stat-total'); if (stTotal) stTotal.innerHTML=`<span>Total</span>${formatMoney(total)}`;
+  const stVoce = document.getElementById('stat-voce'); if (stVoce) stVoce.innerHTML=`<span>${myName}</span>${formatMoney(s.totalPagoEu)}`;
+  const stEle = document.getElementById('stat-ele'); if (stEle) stEle.innerHTML=`<span>${otherName}</span>${formatMoney(s.totalPagoEle)}`;
+}
+
+function renderCharts() {
+  const list = filteredExpenses.length ? filteredExpenses : getVisibleExpenses();
+  Object.values(charts).forEach(c => { if (c) c.destroy(); });
+  charts = {};
+  const catTotals = {};
+  list.forEach(e => { catTotals[e.categoria] = (catTotals[e.categoria]||0) + parseFloat(e.valor); });
+  const catLabels = Object.keys(catTotals);
+  const catData = Object.values(catTotals);
+  const catColors = ['#6366f1','#ec4899','#10b981','#f59e0b','#8b5cf6','#14b8a6','#f43f5e','#64748b','#0ea5e9','#a78bfa'];
+  const ctx1 = document.getElementById('chart-categoria');
+  if (ctx1) charts.categoria = new Chart(ctx1, { type:'doughnut', data:{ labels:catLabels, datasets:[{ data:catData, backgroundColor:catColors.slice(0,catLabels.length), borderWidth:2, borderColor:'#fff' }] }, options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{ legend:{position:'right',labels:{boxWidth:12,padding:12,font:{size:12}}}, tooltip:{callbacks:{label:(ctx)=>ctx.label+': '+formatMoney(ctx.raw)}} } } });
+  const monthly = {};
+  list.forEach(e => { const key=e.data.slice(0,7); monthly[key]=(monthly[key]||0)+parseFloat(e.valor); });
+  const monthLabels = Object.keys(monthly).sort();
+  const monthData = monthLabels.map(k => monthly[k]);
+  const ctx2 = document.getElementById('chart-mensal');
+  if (ctx2) charts.mensal = new Chart(ctx2, { type:'bar', data:{ labels:monthLabels.map(m=>{const[y,mo]=m.split('-');return`${mo}/${y}`;}), datasets:[{ label:'Total gasto', data:monthData, backgroundColor:'#6366f1', borderRadius:6 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(c)=>formatMoney(c.raw)}} }, scales:{ y:{beginAtZero:true,ticks:{callback:v=>'R$'+v}}, x:{grid:{display:false}} } } });
+  const s = calcularSaldo(list);
+  const myName = currentUser ? currentUser.name : 'Você';
+  const otherName = getOtherUserName();
+  const ctx3 = document.getElementById('chart-responsabilidade');
+  if (ctx3) charts.responsabilidade = new Chart(ctx3, { type:'doughnut', data:{ labels:[`${myName} (participação)`,`${otherName} (participação)`], datasets:[{ data:[s.minhaParticipacaoTotal,s.deleParticipacaoTotal], backgroundColor:['#6366f1','#ec4899'], borderWidth:2, borderColor:'#fff' }] }, options:{ responsive:true, maintainAspectRatio:false, cutout:'55%', plugins:{ legend:{position:'bottom',labels:{padding:16}}, tooltip:{callbacks:{label:(ctx)=>ctx.label+': '+formatMoney(ctx.raw)}} } } });
+}
+
+function renderTable() {
+  const container = document.getElementById('table-container');
+  if (!container) return;
+  const list = filteredExpenses;
+  const countEl = document.getElementById('table-count'); if (countEl) countEl.textContent = `${list.length} registros`;
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><div style="font-weight:600;margin-bottom:4px">Nenhum lançamento encontrado</div><div>Clique em "+ Novo" para registrar o primeiro gasto.</div></div>`;
+    return;
+  }
+  const mobile = window.innerWidth < 640;
+  if (mobile) {
+    let html = `<div class="expense-cards">`;
+    list.forEach(exp => {
+      const isShared = exp.divisao === '50-50';
+      const pagoText = exp.pagoPor==='eu' ? (currentUser?currentUser.name:'Você') : getOtherUserName();
+      const pagoClass = exp.pagoPor==='eu' ? '' : 'ele';
+      const tipoLabel = isShared ? 'Compartilhado' : 'Pessoal';
+      const privateTag = exp.visibility==='private' ? `<span class="tag" style="background:#fef3c7;color:#b45309">Privado</span>` : '';
+      html += `<div class="expense-card"><div class="expense-card-header"><div class="date">${formatDateBR(exp.data)}</div><div class="valor">${formatMoney(exp.valor)}</div></div><div class="descricao">${escapeHtml(exp.descricao)}</div><div class="meta"><span class="tag">${escapeHtml(exp.categoria)}</span><span class="tag pago ${pagoClass}">${escapeHtml(pagoText)}</span><span class="tag">${tipoLabel}</span>${privateTag}</div><div class="card-actions"><button onclick="editExpense(${exp.id})">Editar</button><button class="delete" onclick="deleteExpense(${exp.id})">Excluir</button></div></div>`;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  } else {
+    let html = `<table class="data-table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th><th>Pago por</th><th>Tipo</th><th style="text-align:right;width:90px">Ações</th></tr></thead><tbody>`;
+    list.forEach(exp => {
+      const isShared = exp.divisao==='50-50';
+      const pagoClass = exp.pagoPor==='eu' ? 'pago-eu' : 'pago-ele';
+      const pagoText = exp.pagoPor==='eu' ? (currentUser?currentUser.name:'Você') : getOtherUserName();
+      const tipoBadge = isShared ? `<span class="badge badge-shared">50/50</span>` : `<span class="badge badge-personal">Pessoal</span>`;
+      const privateBadge = exp.visibility==='private' ? `<span class="badge" style="background:#fef3c7;color:#b45309;margin-left:4px">Privado</span>` : '';
+      html += `<tr class="${isShared?'':'data-row-personal'}"><td>${formatDateBR(exp.data)}</td><td><strong>${escapeHtml(exp.descricao)}</strong>${privateBadge}</td><td>${escapeHtml(exp.categoria)}</td><td class="valor">${formatMoney(exp.valor)}</td><td><span class="${pagoClass}">${escapeHtml(pagoText)}</span></td><td>${tipoBadge}</td><td><div class="actions"><button class="action-btn" onclick="editExpense(${exp.id})">Editar</button><button class="action-btn delete" onclick="deleteExpense(${exp.id})">Excluir</button></div></td></tr>`;
+    });
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+  }
+}
+
+function renderAll() {
+  renderKPIs();
+  renderTable();
+  if (currentView === 'relatorios') renderCharts();
+  if (currentView === 'dashboard') { updateDashboardGreeting(); renderPerPersonSpending(); renderRecentTransactions(); }
+}
+
+// ===================== MODAL / FORM =====================
+function selectSegment(btn, group) {
+  const c = document.getElementById(group+'-segment');
+  c.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function getSegmentValue(group) { const c=document.getElementById(group+'-segment'); const a=c?.querySelector('button.active'); return a?a.dataset.value:null; }
+function setSegmentValue(group, value) { const c=document.getElementById(group+'-segment'); c?.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.value===value)); }
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Adicionar Despesa';
+  document.getElementById('modal-save-btn').textContent = 'Salvar Despesa';
+  document.getElementById('form-descricao').value = '';
+  document.getElementById('form-data').value = new Date().toISOString().slice(0,10);
+  document.getElementById('form-valor').value = '';
+  document.getElementById('form-categoria').value = 'Alimentação';
+  document.getElementById('form-outra-categoria').value = '';
+  setSegmentValue('form-pago', currentUser && currentUser.id === 'u2' ? 'ele' : 'eu');
+  setSegmentValue('form-divisao', '50-50');
+  setSegmentValue('form-visibility', 'shared');
+  document.getElementById('modal-backdrop').classList.add('active');
+  setTimeout(() => document.getElementById('form-descricao').focus(), 80);
+}
+
+function editExpense(id) {
+  const exp = expenses.find(e => e.id === id);
+  if (!exp) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Editar Despesa';
+  document.getElementById('modal-save-btn').textContent = 'Salvar alterações';
+  document.getElementById('form-descricao').value = exp.descricao;
+  document.getElementById('form-data').value = exp.data;
+  document.getElementById('form-valor').value = exp.valor;
+  const catSelect = document.getElementById('form-categoria');
+  if ([...catSelect.options].some(o => o.value === exp.categoria)) { catSelect.value = exp.categoria; document.getElementById('form-outra-categoria').value = ''; }
+  else { catSelect.value = 'Outros'; document.getElementById('form-outra-categoria').value = exp.categoria; }
+  setSegmentValue('form-pago', exp.pagoPor);
+  setSegmentValue('form-divisao', exp.divisao);
+  setSegmentValue('form-visibility', exp.visibility || 'shared');
+  document.getElementById('modal-backdrop').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('active'); editingId = null; }
+
+function saveExpense() {
+  const desc = document.getElementById('form-descricao').value.trim();
+  const data = document.getElementById('form-data').value;
+  const valor = parseFloat(document.getElementById('form-valor').value);
+  let categoria = document.getElementById('form-categoria').value;
+  const outra = document.getElementById('form-outra-categoria').value.trim();
+  if (outra) categoria = outra;
+  const pagoPor = getSegmentValue('form-pago') || 'eu';
+  const divisao = getSegmentValue('form-divisao') || '50-50';
+  const visibility = getSegmentValue('form-visibility') || 'shared';
+  if (!desc || !data || !valor || valor <= 0) { alert('Preencha descrição, data e um valor válido.'); return; }
+  if (!currentUser) { alert('É necessário estar logado para registrar despesas.'); closeModal(); showLogin(); return; }
+  if (editingId) {
+    const idx = expenses.findIndex(e => e.id === editingId);
+    if (idx !== -1) { expenses[idx] = { ...expenses[idx], descricao:desc, data, valor, categoria, pagoPor, divisao, visibility }; saveData(expenses[idx]); }
+  } else {
+    const newExp = { id:Date.now(), descricao:desc, data, valor, categoria, pagoPor, divisao, createdBy:currentUser.id, visibility };
+    expenses.unshift(newExp);
+    saveData(newExp);
+  }
+  closeModal();
+  populateCategoryFilter();
+  applyFilters();
+}
+
+function deleteExpense(id) {
+  if (!confirm('Excluir este lançamento?')) return;
+  expenses = expenses.filter(e => e.id !== id);
+  deleteExpenseFromCloud(id);
+  populateCategoryFilter();
+  applyFilters();
+}
+
+// ===================== USER MANAGEMENT =====================
+function showUserManager() { navigateTo('usuarios'); }
+function closeUserManager() { navigateTo('dashboard'); updateCurrentUserPill(); if (users.length > 0 && !currentUser) showLogin(); else renderAll(); }
+function showUserManagerFromLogin() { closeLogin(); navigateTo('usuarios'); }
+function renderUserManagerList() { renderUsersView(); }
+
+function addNewUserFromForm() {
+  const nameInput = document.getElementById('new-user-name');
+  const pinInput = document.getElementById('new-user-pin');
+  const name = (nameInput.value||'').trim();
+  let pin = (pinInput.value||'').trim();
+  if (!name) { alert('Informe o nome do usuário.'); return; }
+  if (pin.length > 0 && pin.length < 3) { alert('O PIN deve ter pelo menos 3 caracteres ou deixe em branco.'); return; }
+  if (pin.length === 0) pin = null;
+  const newUser = { id:'u'+Date.now().toString(36), name, pin };
+  users.push(newUser);
+  saveUsers();
+  nameInput.value = ''; pinInput.value = '';
+  renderUsersView();
+  if (users.length === 1 && !currentUser) {
+    currentUser = newUser; saveCurrentUser(); updateCurrentUserPill();
+    setTimeout(() => { navigateTo('dashboard'); renderAll(); }, 400);
+  }
+}
+
+function editUserName(index) {
+  const user = users[index];
+  const newName = prompt('Novo nome para o usuário:', user.name);
+  if (!newName || !newName.trim()) return;
+  user.name = newName.trim();
+  if (currentUser && currentUser.id === user.id) currentUser.name = user.name;
+  saveUsers(); saveCurrentUser(); renderUsersView(); updateCurrentUserPill(); renderAll();
+}
+
+function setUserPin(index) {
+  const user = users[index];
+  const newPin = prompt(`Defina o PIN para ${user.name} (mínimo 3 caracteres). Deixe em branco para remover:`, user.pin||'');
+  if (newPin === null) return;
+  user.pin = newPin.trim() === '' ? null : newPin.trim();
+  saveUsers(); renderUsersView();
+}
+
+function deleteUser(index) {
+  if (users.length <= 1) { alert('É necessário manter pelo menos um usuário cadastrado.'); return; }
+  const user = users[index];
+  if (!confirm(`Excluir o usuário "${user.name}"?`)) return;
+  const wasCurrent = currentUser && currentUser.id === user.id;
+  users.splice(index, 1); saveUsers();
+  if (wasCurrent) { currentUser = users[0] || null; saveCurrentUser(); }
+  renderUsersView(); updateCurrentUserPill(); applyFilters();
+}
+
+function loginAsUser(index) {
+  const user = users[index];
+  if (user.pin) {
+    const entered = prompt(`Digite o PIN para ${user.name}:`);
+    if (entered === null) return;
+    if (entered !== user.pin) { alert('PIN incorreto. Tente novamente.'); return; }
+  }
+  currentUser = user; saveCurrentUser(); closeLogin();
+  updateCurrentUserPill();
+  filteredExpenses = getVisibleExpenses();
+  filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || b.id - a.id);
+  renderAll(); renderUsersView();
+}
+
+// ===================== LOGIN =====================
+function showLogin() {
+  if (users.length === 0) { navigateTo('usuarios'); return; }
+  const backdrop = document.getElementById('login-backdrop');
+  const listEl = document.getElementById('login-user-list');
+  listEl.innerHTML = '';
+  users.forEach((user) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary';
+    btn.style.cssText = 'width:100%;justify-content:flex-start;padding:12px 16px;text-align:left;';
+    btn.innerHTML = `<div><div style="font-weight:600">${escapeHtml(user.name)}</div><div style="font-size:12px;color:#64748b">${user.pin?'Requer PIN':'Acesso direto'}</div></div>`;
+    btn.onclick = () => attemptLogin(user);
+    listEl.appendChild(btn);
+  });
+  backdrop.style.display = 'flex';
+}
+
+function closeLogin() { const bd = document.getElementById('login-backdrop'); if (bd) bd.style.display = 'none'; }
+
+function attemptLogin(user) {
+  if (user.pin) {
+    const entered = prompt(`Digite o PIN para ${user.name}:`);
+    if (entered === null) return;
+    if (entered !== user.pin) { alert('PIN incorreto. Tente novamente.'); return; }
+  }
+  currentUser = user; saveCurrentUser(); closeLogin();
+  updateCurrentUserPill();
+  filteredExpenses = getVisibleExpenses();
+  filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || b.id - a.id);
+  renderAll();
+}
+
+function showUserSwitcher() { showLogin(); }
+function logoutUser() { currentUser = null; saveCurrentUser(); showLogin(); }
+
+// ===================== IMPORT / EXPORT =====================
+function exportCSV() {
+  if (!expenses.length) { alert('Não há dados para exportar.'); return; }
+  const header = ['data','descricao','categoria','valor','pagoPor','divisao'];
+  let csv = header.join(',') + '\n';
+  expenses.forEach(e => {
+    csv += [e.data, `"${(e.descricao||'').replace(/"/g,'""')}"`, `"${(e.categoria||'').replace(/"/g,'""')}"`, e.valor, e.pagoPor, e.divisao].join(',') + '\n';
+  });
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`gastos-casal-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function importCSV(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const text = e.target.result;
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length < 2) throw new Error('Arquivo vazio ou inválido');
+      const header = lines[0].toLowerCase().split(',').map(h=>h.trim().replace(/"/g,''));
+      const idx = { data:header.indexOf('data'), descricao:header.indexOf('descricao'), categoria:header.indexOf('categoria'), valor:header.indexOf('valor'), pagoPor:header.indexOf('pagopor'), divisao:header.indexOf('divisao') };
+      const imported = [];
+      for (let i=1; i<lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        const cols=[]; let current=''; let inQuote=false;
+        for (let char of lines[i]) { if (char==='"') inQuote=!inQuote; else if (char===',' && !inQuote) { cols.push(current); current=''; } else current+=char; }
+        cols.push(current);
+        const get = (key) => (idx[key]>=0?cols[idx[key]]||'':'').trim().replace(/^"|"$/g,'');
+        const newItem = { id:Date.now()+i, data:get('data'), descricao:get('descricao'), categoria:get('categoria'), valor:parseFloat(get('valor').replace(',','.'))||0, pagoPor:(get('pagoPor')||'eu').toLowerCase()==='ele'?'ele':'eu', divisao:['50-50','100-eu','100-ele'].includes(get('divisao'))?get('divisao'):'50-50' };
+        if (newItem.data && newItem.descricao && newItem.valor > 0) imported.push(newItem);
+      }
+      if (imported.length) {
+        if (confirm(`Importar ${imported.length} registros? Isso adicionará aos dados atuais.`)) {
+          expenses = [...imported,...expenses]; saveData(); populateCategoryFilter(); applyFilters(); alert('Importação concluída!');
+        }
+      } else { alert('Nenhum registro válido encontrado no CSV.'); }
+    } catch(err) { alert('Erro ao importar CSV: ' + err.message); }
+  };
+  reader.readAsText(file); ev.target.value='';
+}
+
+// ===================== INIT =====================
+function init() {
+  loadLocalProfiles();
+  setupFirebaseAuthForm();
+  setupFirebaseAccountMenu();
+  const firebaseReady = initFirebase();
+  populateCategoryFilter();
+  filteredExpenses = getVisibleExpenses();
+  filteredExpenses.sort((a,b) => b.data.localeCompare(a.data) || (b.id>a.id?1:-1));
+  renderAll();
+  updateCurrentUserPill();
+  updateAuthUI();
+  if (!firebaseReady) {
+    setAuthScreenVisible(false);
+    if (users.length === 0) setTimeout(() => navigateTo('usuarios'), 150);
+    else if (!currentUser) setTimeout(() => showLogin(), 100);
+  } else {
+    setAuthScreenVisible(true, 'Verificando sessão...', 'info');
+    setTimeout(() => { if (typeof updateAuthUI==='function') updateAuthUI(); }, 100);
+  }
+  document.addEventListener('click', (e) => {
+    const sidebar = document.getElementById('app-sidebar');
+    const btn = document.getElementById('hamburger-btn');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (sidebar && sidebar.classList.contains('open') && !sidebar.contains(e.target) && e.target !== btn) {
+      sidebar.classList.remove('open'); overlay?.classList.remove('visible');
+    }
+  });
+  let resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>{const c=document.getElementById('table-container');if(c)renderTable();},140); });
+  document.addEventListener('keydown', function(e) {
+    if (e.key==='/' && document.activeElement.tagName==='BODY') {
+      e.preventDefault(); navigateTo('lancamentos'); setTimeout(()=>{const s=document.getElementById('filter-search');if(s)s.focus();},100);
+    }
+    if (e.key==='Escape') {
+      const modal=document.getElementById('modal-backdrop'); const login=document.getElementById('login-backdrop');
+      if (modal && modal.classList.contains('active')) closeModal();
+      else if (login && login.style.display==='flex') closeLogin();
+    }
+  });
+  const valInput = document.getElementById('form-valor');
+  if (valInput) valInput.addEventListener('keydown', ev => { if (ev.key==='Enter') saveExpense(); });
+  navigateTo('dashboard');
+  window.GASTOS_CASAL = { expenses, users, currentUser, exportCSV, clearAll:()=>{ if(confirm('Apagar TODOS os dados?')){expenses=[];localStorage.clear();location.reload();} } };
+}
+
+init();
+</script>
+</body>
+</html>
