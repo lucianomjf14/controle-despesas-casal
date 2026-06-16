@@ -6,6 +6,22 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function userEmail() {
+      return request.auth.token.email;
+    }
+
+    function isMaster() {
+      return isSignedIn() && userEmail() == 'lucianomjf14@gmail.com';
+    }
+
+    // Acesso liberado: o admin master OU quem tiver o e-mail cadastrado em /allowedUsers
+    function isAllowed() {
+      return isSignedIn() && (
+        isMaster() ||
+        exists(/databases/$(database)/documents/allowedUsers/$(userEmail()))
+      );
+    }
+
     function hasAllowedShape() {
       return request.resource.data.keys().hasOnly([
         'id',
@@ -24,9 +40,15 @@ service cloud.firestore {
     }
 
     match /expenses/{docId} {
-      allow read: if isSignedIn();
-      allow create, update: if isSignedIn() && hasAllowedShape();
-      allow delete: if isSignedIn();
+      allow read: if isAllowed();
+      allow create, update: if isAllowed() && hasAllowedShape();
+      allow delete: if isAllowed();
+    }
+
+    // Lista de e-mails autorizados. Só o admin master pode gerenciar.
+    match /allowedUsers/{email} {
+      allow read: if isAllowed();
+      allow create, update, delete: if isMaster();
     }
 
     match /{document=**} {
